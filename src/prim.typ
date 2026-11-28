@@ -5,7 +5,7 @@
 //
 // 用法：在 #canvas({...}) 内部调用，模块头部已 import draw: *。
 // ============================================================
-#import "@preview/cetz:0.3.4": draw
+#import "@preview/cetz:0.4.0": draw
 #import draw: *
 #import "theme.typ": theme
 

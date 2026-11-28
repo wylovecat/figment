@@ -1,7 +1,7 @@
 # figment
 
 Data-driven figure toolkit for algorithm and data-structure diagrams, built on
-[CeTZ](https://github.com/cetz-package/cetz) 0.3.4.
+[CeTZ](https://github.com/cetz-package/cetz) 0.4.0.
 
 Originally written to re-typeset the 121 figures of a Chinese competitive-programming
 reference book, so every primitive here corresponds to a diagram that actually appears
@@ -9,7 +9,7 @@ in algorithm textbooks: trees, graphs, arrays, linked lists, stacks and queues,
 multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
-#import "@preview/cetz:0.3.4": canvas
+#import "@preview/cetz:0.4.0": canvas
 #import "@preview/figment:0.1.0": *
 
 #canvas({
@@ -51,12 +51,12 @@ Once published to Typst Universe, no `--package-path` is needed:
 
 ## Preview
 
-[`examples/showcase.typ`](https://github.com/wylovecat/figment/blob/main/examples/showcase.typ)
+`examples/showcase.typ`
 renders every capability on two pages:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/wylovecat/figment/main/docs/preview-1.png" width="48%" alt="trees, graphs, arrays, stacks, grids, process sequences">
-  <img src="https://raw.githubusercontent.com/wylovecat/figment/main/docs/preview-2.png" width="48%" alt="plots, convex hull, low-level primitives">
+  <img src="preview-1.png" width="48%" alt="trees, graphs, arrays, stacks, grids, process sequences">
+  <img src="preview-2.png" width="48%" alt="plots, convex hull, low-level primitives">
 </p>
 
 ```bash
@@ -292,7 +292,7 @@ sheet first called it.
 
 ## Known limitations
 
-- Requires the `draw` namespace of CeTZ 0.3.4; upgrading CeTZ needs a regression pass.
+- Requires the `draw` namespace of CeTZ 0.4.0; upgrading CeTZ needs a regression pass.
 - Layout covers common shapes only (binary-heap level order, generic tree, circular /
   grid / layered graphs). Arbitrary graphs still need explicit coordinates.
 - `stages-h/v` assume all panels share one size. When they don't, write coordinates directly —
@@ -301,4 +301,3 @@ sheet first called it.
 - `tag(fill:)` puts a **plate** behind the text (to hide a line crossing it); use `color:`
   to change the text colour. These were the same parameter before 0.1.0 and that was a bug.
 
-See [CHANGELOG.md](CHANGELOG.md) for the version history.

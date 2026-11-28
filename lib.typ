@@ -13,7 +13,7 @@
 // ============================================================
 
 // ---- CeTZ 入口（一并导出，调用方不必单独 import）----
-#import "@preview/cetz:0.3.4": canvas, draw
+#import "@preview/cetz:0.4.0": canvas, draw
 
 // ---- 主题（字典，通过 with-theme 覆盖单项）----
 #import "src/theme.typ": theme, with-theme

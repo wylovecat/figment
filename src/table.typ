@@ -3,7 +3,7 @@
 // 二维格子表：邻域图、棋盘、DP 表、单纯形表。
 // 布局纯函数可返回值，渲染不返回值。
 // ============================================================
-#import "@preview/cetz:0.3.4": draw
+#import "@preview/cetz:0.4.0": draw
 #import draw: *
 #import "theme.typ": theme
 #import "util.typ": as-indices

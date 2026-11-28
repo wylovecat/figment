@@ -6,7 +6,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## 0.1.0
 
-First release.
+First release. Requires Typst 0.13.1 and CeTZ 0.4.0.
 
 - `tag()`: `fill` now means a background plate, `color` means text colour. Previously
   `fill` was the text colour, so every `tag(fill: white)` meant for a plate silently

@@ -7,7 +7,7 @@
 // ⚠️ 注意：本文件的绘制函数**不能**既画图又返回值。
 // 需要坐标的场合请用 arith 子函数（不调用 draw.*）先算好。
 // ============================================================
-#import "@preview/cetz:0.3.4": draw
+#import "@preview/cetz:0.4.0": draw
 #import draw: *
 #import "theme.typ": theme
 #import "util.typ": as-indices, seq-starts

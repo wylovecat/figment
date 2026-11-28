@@ -3,7 +3,7 @@
 // 计算几何：点、线、多边形、凸包、半平面交填充。
 // 计算部分是纯函数（可返回值），绘制部分不返回值。
 // ============================================================
-#import "@preview/cetz:0.3.4": draw
+#import "@preview/cetz:0.4.0": draw
 #import draw: *
 #import "theme.typ": theme
 #import "prim.typ": dot, tag, poly, arrow

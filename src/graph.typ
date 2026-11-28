@@ -3,7 +3,7 @@
 // 图（有向/无向、加权、DFS 边分类）的布局与渲染。
 // 布局是纯函数（可返回值），渲染不返回值。
 // ============================================================
-#import "@preview/cetz:0.3.4": draw
+#import "@preview/cetz:0.4.0": draw
 #import draw: *
 #import "theme.typ": theme
 #import "util.typ": pair-key
