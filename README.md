@@ -51,15 +51,16 @@ Once published to Typst Universe, no `--package-path` is needed:
 
 ## Preview
 
-`examples/showcase.typ` renders every capability on two pages
-(open the PNGs for full size):
+[`examples/showcase.typ`](https://github.com/wylovecat/algo-fig/blob/main/examples/showcase.typ)
+renders every capability on two pages:
 
 <p align="center">
-  <img src="docs/preview-1.png" width="48%" alt="trees, graphs, arrays, stacks, grids, process sequences">
-  <img src="docs/preview-2.png" width="48%" alt="plots, convex hull, low-level primitives">
+  <img src="https://raw.githubusercontent.com/wylovecat/algo-fig/main/docs/preview-1.png" width="48%" alt="trees, graphs, arrays, stacks, grids, process sequences">
+  <img src="https://raw.githubusercontent.com/wylovecat/algo-fig/main/docs/preview-2.png" width="48%" alt="plots, convex hull, low-level primitives">
 </p>
 
 ```bash
+gh repo clone wylovecat/algo-fig && cd algo-fig
 typst compile --root . examples/showcase.typ "docs/preview-{p}.png"
 ```
 
@@ -269,7 +270,11 @@ tag(at-perp(p, q, -0.42), [w=2], fill: white)   // 另一侧
 
 ## Tests
 
+The test suite lives in the [repository](https://github.com/wylovecat/algo-fig),
+not in the distributed package:
+
 ```bash
+git clone https://github.com/wylovecat/algo-fig && cd algo-fig
 sh tests/run.sh
 ```
 
