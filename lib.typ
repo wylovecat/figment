@@ -1,9 +1,9 @@
 // ============================================================
-// cetz-figkit · lib
+// algo-fig · lib
 // 包入口。汇总 re-export 各模块。
 //
 // 典型用法：
-//   #import "@local/cetz-figkit:0.1.0": *
+//   #import "@local/algo-fig:0.1.0": *
 //   #canvas({
 //     let pos = binary-pos(7)          // 纯函数：算坐标（可返回值）
 //     draw-tree(pos, edges)            // 绘图：不返回值

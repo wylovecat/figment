@@ -1,4 +1,4 @@
-# cetz-figkit
+# algo-fig
 
 Data-driven figure toolkit for algorithm and data-structure diagrams, built on
 [CeTZ](https://github.com/cetz-package/cetz) 0.3.4.
@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.3.4": canvas
-#import "@preview/cetz-figkit:0.1.0": *
+#import "@preview/algo-fig:0.1.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/cetz-figkit:0.1.0": *
+#import "@local/algo-fig:0.1.0": *
 ```
 
 ### From the preview namespace
@@ -46,7 +46,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/cetz-figkit:0.1.0": *
+#import "@preview/algo-fig:0.1.0": *
 ```
 
 ## Preview

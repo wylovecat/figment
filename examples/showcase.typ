@@ -1,9 +1,9 @@
-// cetz-figkit 总览示例：一页看完全部主要能力。
+// algo-fig 总览示例：一页看完全部主要能力。
 //
 // 在包目录内编译：
 //   typst compile --root . examples/showcase.typ "/tmp/show-{p}.png"
 // 在引用本包的项目里：
-//   #import "@preview/cetz-figkit:0.1.0": *
+//   #import "@preview/algo-fig:0.1.0": *
 #import "../lib.typ": *
 
 #set page(width: 17cm, height: 24cm, margin: 0.7cm)

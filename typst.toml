@@ -1,8 +1,8 @@
 [package]
-name = "cetz-figkit"
+name = "algo-fig"
 version = "0.1.0"
 compiler = "0.13.0"
-repository = "https://github.com/wylovecat/cetz-figkit"
+repository = "https://github.com/wylovecat/algo-fig"
 entrypoint = "lib.typ"
 authors = [
   "wylovecat <https://github.com/wylovecat>",
