@@ -1,4 +1,4 @@
-# algo-fig
+# figment
 
 Data-driven figure toolkit for algorithm and data-structure diagrams, built on
 [CeTZ](https://github.com/cetz-package/cetz) 0.3.4.
@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.3.4": canvas
-#import "@preview/algo-fig:0.1.0": *
+#import "@preview/figment:0.1.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/algo-fig:0.1.0": *
+#import "@local/figment:0.1.0": *
 ```
 
 ### From the preview namespace
@@ -46,21 +46,21 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/algo-fig:0.1.0": *
+#import "@preview/figment:0.1.0": *
 ```
 
 ## Preview
 
-[`examples/showcase.typ`](https://github.com/wylovecat/algo-fig/blob/main/examples/showcase.typ)
+[`examples/showcase.typ`](https://github.com/wylovecat/figment/blob/main/examples/showcase.typ)
 renders every capability on two pages:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/wylovecat/algo-fig/main/docs/preview-1.png" width="48%" alt="trees, graphs, arrays, stacks, grids, process sequences">
-  <img src="https://raw.githubusercontent.com/wylovecat/algo-fig/main/docs/preview-2.png" width="48%" alt="plots, convex hull, low-level primitives">
+  <img src="https://raw.githubusercontent.com/wylovecat/figment/main/docs/preview-1.png" width="48%" alt="trees, graphs, arrays, stacks, grids, process sequences">
+  <img src="https://raw.githubusercontent.com/wylovecat/figment/main/docs/preview-2.png" width="48%" alt="plots, convex hull, low-level primitives">
 </p>
 
 ```bash
-gh repo clone wylovecat/algo-fig && cd algo-fig
+gh repo clone wylovecat/figment && cd figment
 typst compile --root . examples/showcase.typ "docs/preview-{p}.png"
 ```
 
@@ -270,11 +270,11 @@ tag(at-perp(p, q, -0.42), [w=2], fill: white)   // 另一侧
 
 ## Tests
 
-The test suite lives in the [repository](https://github.com/wylovecat/algo-fig),
+The test suite lives in the [repository](https://github.com/wylovecat/figment),
 not in the distributed package:
 
 ```bash
-git clone https://github.com/wylovecat/algo-fig && cd algo-fig
+git clone https://github.com/wylovecat/figment && cd figment
 sh tests/run.sh
 ```
 
