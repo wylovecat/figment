@@ -7,7 +7,7 @@
 // 访问次序、子树高亮。所以这里自己实现布局 —— 布局是纯函数可返回值，
 // 绘制是另一组函数，两者分开。
 // ============================================================
-#import "@preview/cetz:0.4.0": draw
+#import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
 #import "util.typ": depth-of, pair-key

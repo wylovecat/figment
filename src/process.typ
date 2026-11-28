@@ -9,7 +9,7 @@
 //   2) stages-v：纵排 N 个同尺寸面板
 // 每面板的绘制函数由调用方提供，包只负责偏移与编号（a/b/c/d 或 ①②③）。
 // ============================================================
-#import "@preview/cetz:0.4.0": draw
+#import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
 #import "prim.typ": tag, stage-arrow

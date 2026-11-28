@@ -1,7 +1,7 @@
 # figment
 
 Data-driven figure toolkit for algorithm and data-structure diagrams, built on
-[CeTZ](https://github.com/cetz-package/cetz) 0.4.0.
+[CeTZ](https://github.com/cetz-package/cetz) 0.5.3.
 
 Originally written to re-typeset the 121 figures of a Chinese competitive-programming
 reference book, so every primitive here corresponds to a diagram that actually appears
@@ -9,7 +9,7 @@ in algorithm textbooks: trees, graphs, arrays, linked lists, stacks and queues,
 multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
-#import "@preview/cetz:0.4.0": canvas
+#import "@preview/cetz:0.5.3": canvas
 #import "@preview/figment:0.1.0": *
 
 #canvas({
@@ -66,7 +66,7 @@ typst compile --root . examples/showcase.typ "docs/preview-{p}.png"
 
 ## Requirements
 
-- Typst 0.13.0 or newer (the minimum of its CeTZ 0.3.4 dependency; tested on 0.15.1).
+- Typst 0.15.0 or newer (the minimum required by its CeTZ 0.5.3 dependency).
 - No other dependencies.
 
 ## Naming convention
@@ -292,7 +292,7 @@ sheet first called it.
 
 ## Known limitations
 
-- Requires the `draw` namespace of CeTZ 0.4.0; upgrading CeTZ needs a regression pass.
+- Requires the `draw` namespace of CeTZ 0.5.3; upgrading CeTZ needs a regression pass.
 - Layout covers common shapes only (binary-heap level order, generic tree, circular /
   grid / layered graphs). Arbitrary graphs still need explicit coordinates.
 - `stages-h/v` assume all panels share one size. When they don't, write coordinates directly —

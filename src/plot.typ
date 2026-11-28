@@ -3,7 +3,7 @@
 // 函数曲线图与坐标轴。算法书里用于复杂度增长趋势、斜率优化等。
 // 坐标映射是纯函数（可返回值），绘制不返回值。
 // ============================================================
-#import "@preview/cetz:0.4.0": draw
+#import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
 #import "prim.typ": tag, dot, poly
