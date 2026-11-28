@@ -1,0 +1,142 @@
+// cetz-figkit 总览示例：一页看完全部主要能力。
+//
+// 在包目录内编译：
+//   typst compile --root . examples/showcase.typ "/tmp/show-{p}.png"
+// 在引用本包的项目里：
+//   #import "@preview/cetz-figkit:0.1.0": *
+#import "../lib.typ": *
+
+#set page(width: 17cm, height: 24cm, margin: 0.7cm)
+#set text(size: 9pt)
+
+#let cap(body) = block(
+  above: 0.2em, below: 1.0em,
+  text(size: 7.5pt, fill: theme.gray)[#body],
+)
+
+// ---------- 1. 二叉堆层序布局 ----------
+#canvas({
+  let p = binary-pos(7, dx: 1.15, dy: 0.9)
+  for (u, v) in binary-edges(7) {
+    edge(p.at(u), p.at(v))
+  }
+  for (i, pos) in p {
+    node(pos, i, r: 0.24)
+    badge(pos, [#depth-of(int(i))], dir: "ne", gap: 0.28)
+  }
+})
+#cap[1 · `binary-pos(n)` 只算坐标、`binary-edges(n)` 只给父子边；层序徽标在布局完成后补画。]
+
+// ---------- 2. 通用树布局 ----------
+#canvas({
+  let ch = (
+    "A": ("B", "C"),
+    "B": ("D", "E"),
+    "C": ("F",),
+    "E": ("G",),
+  )
+  let t = tree-pos(ch, root: "A", dx: 1.05, dy: 0.8)
+  for (u, v) in tree-edges(ch) {
+    edge(t.pos.at(u), t.pos.at(v))
+  }
+  for (k, pos) in t.pos {
+    node(pos, k, r: 0.25)
+  }
+})
+#cap[2 · `tree-pos(children, root:)` 返回 `(pos:, depth:)`，深度可用于分层配色。]
+
+// ---------- 3. 图 ----------
+#canvas({
+  let V = circle-pos(6, r: 1.45, start: 90deg, cx: 0.0, cy: 1.45)
+  let E = (
+    ("0", "1"), ("1", "2"), ("2", "3"), ("3", "4"), ("4", "5"),
+    ("1", "4"), ("0", "5"),
+  )
+  draw-graph(V, E, directed: true)
+})
+#cap[3 · `circle-pos(n)` 圆周均布，`draw-graph` 只声明边；需要 DFS 边分类时给 `edge-class:`。]
+
+// ---------- 4. 数组与多域链表 ----------
+#canvas({
+  draw-array((0.0, 1.35), (3, 1, 4, 1, 5, 9), cw: 0.6, ch: 0.55,
+    highlight: range(2, 4))
+  // draw-array / draw-records 的首参是**左下角坐标**（不是 array-pos 的返回值）
+  draw-records((0.0, 0.0), ((10, none), (20, none), (30, none)),
+    fields: ("data", "next"), widths: (0.8, 0.45), gap: 0.4,
+    terminator-inside: true)
+})
+#cap[4 · `highlight:` 接区间 / 列表 / 下标；`draw-records` 的多域结点自动切分。]
+
+// ---------- 5. 栈与队列 ----------
+#canvas({
+  draw-stack((0.0, 0.0), (3, 1, 4, 1), label-top: [栈顶], w: 1.9)
+  draw-queue((3.5, 0.0), (1, 4, 1, 5), cw: 1.4, ch: 0.8)
+})
+#cap[5 · `draw-stack` / `draw-queue` 自带进出箭头与端点标注。]
+
+// ---------- 6. DP 表 ----------
+#canvas({
+  draw-grid(
+    (0.0, 0.0),
+    (
+      ("", "j=0", "j=1", "j=2"),
+      ("i=0", 0, 1, 2),
+      ("i=1", 1, 2, 3),
+      ("i=2", 2, 3, 4),
+    ),
+    cw: 0.72, ch: 0.4, header: true, highlight: ((2, 2),),
+  )
+})
+#cap[6 · `draw-grid` 的表头行自动加粗浅底，`highlight:` 标出当前格。]
+
+// ---------- 7. 多阶段过程 ----------
+#canvas({
+  stages-h(3, (i, off) => {
+    let (x, y) = off
+    for k in range(3) {
+      cell((x + 0.3 + k * 0.8, y + 0.7), 0.8, 0.5,
+        label: [#(i * 3 + k + 1)],
+        fill: if k == i { theme.fill } else { white })
+    }
+  }, pw: 3.0, ph: 1.9, gap: 0.7, y: 0.0)
+})
+#cap[7 · `render(i, offset)` 里写局部坐标，包负责平移与 a/b/c 编号。]
+
+// ---------- 8. 坐标轴与曲线 ----------
+#canvas({
+  draw-axes((0.0, 0.0), 5.4, 2.6, x-max: 8, y-max: 16,
+    x-ticks: 4, y-ticks: 4, x-label: $n$, y-label: $f(n)$)
+  draw-curve(sample-fn(x => x * x / 4, (0.0, 8.0), (0.0, 16.0), (0.0, 5.4), (0.0, 2.6)))
+  draw-curve(
+    sample-fn(x => 2 * x, (0.0, 8.0), (0.0, 16.0), (0.0, 5.4), (0.0, 2.6)),
+    dashed: true,
+  )
+  draw-legend((5.9, 2.3), (([$n^2 \/ 4$], theme.line), ([$2n$], theme.line)))
+})
+#cap[8 · `sample-fn` 负责采样与越界截断，不必手写缩放系数；`draw-legend` 白底遮线。]
+
+// ---------- 9. 计算几何 ----------
+#canvas({
+  let pts = ((1.0, 1.0), (3.6, 0.85), (4.0, 2.6), (2.2, 3.1), (1.1, 2.4), (2.1, 1.8))
+  draw-polygon(pts, fill: theme.fill2)
+  draw-points(pts)
+  draw-polygon(convex-hull(pts), weight: 1.3pt, color: theme.accent)
+})
+#cap[9 · `convex-hull` 返回逆时针顶点序，可直接喂给 `draw-polygon`。]
+
+// ---------- 10. 底层图元 ----------
+#canvas({
+  let a = (0.3, 0.5)
+  let b = (4.6, 1.5)
+  let (p, q) = trim(a, b, r: 0.28)
+  edge(p, q)
+  node(a, [A], r: 0.28)
+  node(b, [B], r: 0.28)
+  // tag 的 fill 是**底板**（压住下面的线），color 才是字色
+  tag(at-perp(p, q, 0.30), [w=2], fs: 7pt, fill: white)
+  tag(at-perp(p, q, -0.30), [c=7], fs: 7pt, fill: white)
+
+  draw-ellipse((2.45, 2.35), 1.0, 0.40)
+  tag((2.45, 2.35), [省略的子树], fs: 7.5pt)
+})
+#cap[10 · `trim` 让连边不压结点，`at-perp` 把标注放在边的法向一侧，`tag(fill:)` 是底板。]
