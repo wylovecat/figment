@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.5.3": canvas
-#import "@preview/figment:0.1.0": *
+#import "@preview/figment:0.2.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/figment:0.1.0": *
+#import "@local/figment:0.2.0": *
 ```
 
 ### From the preview namespace
@@ -46,7 +46,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/figment:0.1.0": *
+#import "@preview/figment:0.2.0": *
 ```
 
 ## Preview
@@ -112,6 +112,7 @@ theme.cw / .ch / .dx / .dy                // 默认格宽高、层间距
 ```
 
 Override individual keys: `let t = with-theme(theme, (accent: red))`, then pass it as the `t:` argument.
+For print books use `print-theme` (black/grey, 6.2 pt figure type).
 
 ### tree — layout and render trees
 
@@ -123,6 +124,7 @@ tree-edges(children)                // 展开全部父子边
 
 draw-tree(pos, edges, labels:, fills:, badges:, edge-labels:, badge-dir:)
 draw-tree-numbered(pos, edges, numbered, values:)
+draw-heap(values, highlight:, labels:, dx:, dy:, r:, fs:)   // 层序二叉堆
 ```
 
 `children` looks like `("A": ("B", "C"), "B": ("D",), …)`. Leaves are laid out left to right; each parent is centred over its subtree span.
@@ -218,6 +220,30 @@ draw-hatch(segs)
 draw-infinite-line(a, b, extend:)
 draw-halfplane-arrow(a, b, at:)      // 半平面的保留侧箭头
 draw-points(pts, labels:)
+```
+
+### book — textbook figures
+
+```typst
+cylinder(pos, w, h, label, size:, ry:)        // 文件/数据库柱
+process-box(pos, w, h, label, size:)          // 流程框
+arc-arrow(a, b, rise:)                        // 数组格之间的弧形箭头
+partition-bar(pos, segments, marks:)          // 划分条：((宽,标签),…), ((比例,标签),…)
+fraction-table(pos, widths, top, bottom)      // 两行分式/量纲表
+bead(center, r)                               // 珍珠（封面装饰）
+natural-figure(width, body)                   // 1 单位 = 1cm，按自然尺寸居中
+```
+
+`natural-figure` is the recommended wrapper for book figures. It does **not**
+scale coordinates: a canvas designed in centimetres stays at that size, so the
+6–8 pt labels keep their proportions.
+
+```typst
+#natural-figure(55mm, {
+  cylinder((0.0, 0.0), 1.8, 0.8, [输入文件])
+  process-box((2.2, 0.1), 1.4, 0.7, [排序])
+  arrow((1.82, 0.4), (2.18, 0.4))
+})
 ```
 
 ### prim — low-level primitives

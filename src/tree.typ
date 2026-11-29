@@ -151,3 +151,20 @@
   draw-tree(pos, edges, labels: labels, fills: fills,
     badges: numbered, r: r, t: t)
 }
+
+/// 画层序二叉堆：values[0] 是根，按完全二叉树编号 1..n。
+/// highlight 为 1 基下标数组；labels: auto 时直接显示 values。
+#let draw-heap(values, highlight: (), labels: auto, dx: none, dy: none,
+               r: none, fs: none, t: theme) = {
+  let n = values.len()
+  let pos = binary-pos(n, dx: dx, dy: dy, t: t)
+  let labs = (:)
+  for i in range(n) {
+    let v = if labels == auto { values.at(i) } else { labels.at(i) }
+    labs.insert(str(i + 1), text(size: if fs == none { t.fs-sm } else { fs })[#v])
+  }
+  let fills = (:)
+  for i in highlight { fills.insert(str(i), t.current) }
+  draw-tree(pos, binary-edges(n), labels: labs, fills: fills, r: r, t: t)
+}
+

@@ -29,3 +29,24 @@
 
 // 允许整体替换主题（返回新字典，不改全局）
 #let with-theme(base, patch) = base + patch
+
+/// 技术书黑白主题：深灰线条、浅灰填充、红色强调。
+#let print-theme = theme + (
+  line: rgb("#222222"),
+  node: rgb("#333333"),
+  fill: rgb("#e9e9e9"),
+  fill2: rgb("#f4f4f4"),
+  accent: rgb("#9C2B23"),
+  gray: rgb("#7a7a7a"),
+  text: rgb("#111111"),
+  lw: 0.7pt,
+  lw-thin: 0.5pt,
+  r: 0.17,
+  fs: 6.2pt,
+  fs-sm: 5.8pt,
+  cw: 0.50,
+  ch: 0.50,
+  dx: 0.55,
+  dy: 0.62,
+)
+

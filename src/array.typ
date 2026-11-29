@@ -187,7 +187,8 @@
       tag((x - 1.12, y + ch / 2), out-label, anchor: "east", t: t)
     }
     if in-label != none {
-      arrow((x + total, y + ch / 2), (x + total + 1.0, y + ch / 2), t: t)
+      // 入队：从队尾外侧指向队列内部
+      arrow((x + total + 1.0, y + ch / 2), (x + total, y + ch / 2), t: t)
       tag((x + total + 1.12, y + ch / 2), in-label, anchor: "west", t: t)
     }
   }

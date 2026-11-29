@@ -4,6 +4,25 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.2.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+
+- Added `draw-heap()`: complete binary heap from a value array, with 1-based
+  `highlight:` indices and `labels: auto`.
+- Added `print-theme`: black/grey book theme with 6.2 pt figure type and compact
+  tree/array spacing.
+- Added `book` module for textbook figures:
+  - `cylinder()` — file/database cylinder;
+  - `process-box()` — boxed process step;
+  - `arc-arrow()` — curved arrow between array cells;
+  - `partition-bar()` — quicksort-style partition bar with pointer marks;
+  - `fraction-table()` — two-row dimensional-analysis table;
+  - `bead()` — layered pearl for decorative covers;
+  - `natural-figure()` — render a canvas at 1 unit = 1 cm, centred in a fixed width.
+- `natural-figure()` encodes the rule learned from book work: scale coordinates
+  by design, never scale a canvas after the fact — text does not scale with it.
+
 ## 0.1.0
 
 First release. Requires Typst 0.13.1 and CeTZ 0.5.3.

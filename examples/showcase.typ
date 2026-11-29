@@ -3,7 +3,7 @@
 // 在包目录内编译：
 //   typst compile --root . examples/showcase.typ "/tmp/show-{p}.png"
 // 在引用本包的项目里：
-//   #import "@preview/figment:0.1.0": *
+//   #import "@preview/figment:0.2.0": *
 #import "../lib.typ": *
 
 #set page(width: 17cm, height: 24cm, margin: 0.7cm)
@@ -140,3 +140,33 @@
   tag((2.45, 2.35), [省略的子树], fs: 7.5pt)
 })
 #cap[10 · `trim` 让连边不压结点，`at-perp` 把标注放在边的法向一侧，`tag(fill:)` 是底板。]
+
+// ---------- 11. 技术书图元：文件柱 / 流程框 / 弧形箭头 ----------
+#canvas({
+  cylinder((0.0, 1.2), 1.7, 0.75, [输入文件])
+  process-box((2.1, 1.25), 1.4, 0.68, [排序])
+  cylinder((3.9, 1.2), 1.7, 0.75, [输出文件])
+  arrow((1.72, 1.58), (2.08, 1.58))
+  arrow((3.52, 1.58), (3.88, 1.58))
+  arc-arrow((0.25, 0.55), (0.75, 0.55), rise: 0.5)
+})
+#cap[11 · `cylinder` / `process-box` / `arc-arrow` 覆盖“文件—程序—文件”和格间搬移。]
+
+// ---------- 12. 划分条 + 量纲表 + 珍珠 ----------
+#canvas({
+  partition-bar((0.0, 1.45), ((0.45, [$t$]), (2.2, [$?$]), (1.8, [$< t$]), (1.6, [$>= t$])),
+    marks: ((0, [$l$]), (0.45 / 6.05, [$i$]), (2.65 / 6.05, [$m$]), (1, [$u$])))
+  fraction-table((0.0, -0.45), (1.3, 1.3, 1.1, 1.3),
+    ([1000 英里], [1000 英里], [1 英里], [20 英里³]),
+    (none, none, [5000 年], none))
+  bead((7.4, 1.7), 0.42)
+  bead((8.0, 1.55), 0.48)
+  bead((8.5, 1.25), 0.40)
+})
+#cap[12 · `partition-bar` / `fraction-table` / `bead`，后者用于封面或题花。]
+
+// ---------- 13. 堆 + 自然尺寸排版 ----------
+#natural-figure(60mm, {
+  draw-heap((12, 20, 15, 29, 23, 17, 22), highlight: (3,))
+})
+#cap[13 · `draw-heap` 直接吃层序值数组；`natural-figure` 固定 1 单位 = 1cm，不缩放字号。]

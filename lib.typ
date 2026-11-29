@@ -3,7 +3,7 @@
 // 包入口。汇总 re-export 各模块。
 //
 // 典型用法：
-//   #import "@local/figment:0.1.0": *
+//   #import "@local/figment:0.2.0": *
 //   #canvas({
 //     let pos = binary-pos(7)          // 纯函数：算坐标（可返回值）
 //     draw-tree(pos, edges)            // 绘图：不返回值
@@ -16,7 +16,7 @@
 #import "@preview/cetz:0.5.3": canvas, draw
 
 // ---- 主题（字典，通过 with-theme 覆盖单项）----
-#import "src/theme.typ": theme, with-theme
+#import "src/theme.typ": theme, with-theme, print-theme
 
 // ---- 纯算术工具（安全返回值）----
 #import "src/util.typ": (
@@ -74,7 +74,13 @@
 // ---- 树：布局（返回值）+ 渲染（不返回值）----
 #import "src/tree.typ": (
   binary-pos, binary-edges, tree-pos, tree-edges,
-  draw-tree, draw-tree-numbered,
+  draw-tree, draw-tree-numbered, draw-heap,
+)
+
+// ---- 技术书常用图元（文件柱、流程框、划分条、分式表、珍珠、自然尺寸）----
+#import "src/book.typ": (
+  cylinder, process-box, arc-arrow, partition-bar, fraction-table, bead,
+  natural-figure,
 )
 
 // 0.1.0 迁移期的短常量名（C-LINE / LW / FS / R 等）已移除：
