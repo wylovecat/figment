@@ -158,3 +158,27 @@
   canvas({ draw-polygon(got, fill: theme.fill2) }, length: 1cm)
 }
 #cap[11 · `halfplane-intersect` 逐条裁切；断言校验它精确还原输入多边形（含法向方向）。]
+
+// ---- 12. line-intersect() / side-of()：半平面交的判定量 ----
+// 队列尾部的 k = L2∩L3、队首的 z = L1∩L2、无用的 r = L4∩L5，
+// 都是"交点落在某条有向直线的哪一侧"这个判定。
+#{
+  // 两条线交于 (1,1)
+  let k = line-intersect((0.0, 0.0), (2.0, 2.0), (0.0, 2.0), (2.0, 0.0))
+  assert(k != none, message: "应相交")
+  assert(calc.abs(k.at(0) - 1.0) < 1e-9 and calc.abs(k.at(1) - 1.0) < 1e-9,
+    message: "交点算错：" + repr(k))
+  // 平行 → none
+  assert(line-intersect((0.0, 0.0), (1.0, 1.0), (0.0, 1.0), (1.0, 2.0)) == none,
+    message: "平行应返回 none")
+  // 侧判定：向上走的线上方点 (0,0)->(0,1)，左侧是 x<0
+  assert(side-of((-1.0, 0.5), (0.0, 0.0), (0.0, 1.0)) > 0)
+  assert(side-of((1.0, 0.5), (0.0, 0.0), (0.0, 1.0)) < 0)
+
+  canvas({
+    let P = ((0.0, 1.4), (1.4, 0.0), (1.4, 1.4))
+    draw-polygon(P, fill: theme.fill2)
+    marker(k, shape: "circle", size: 0.05)
+  }, length: 1cm)
+}
+#cap[12 · `line-intersect` 求交点（平行给 none），`side-of` 判左右侧 —— 半平面交的两个判定量。]

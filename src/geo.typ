@@ -118,6 +118,33 @@
   segs
 }
 
+/// 两条直线（各由两点确定）的交点；平行时返回 none。
+///
+/// 半平面交的图里到处都是它：队尾检查的 k = L2∩L3、队首检查的 z = L1∩L2、
+/// 无用半平面检查的 r = L4∩L5。这些点决定"要不要删掉某个半平面"，
+/// 所以画图时必须把它们标出来。
+///
+/// ```typst
+/// let k = line-intersect(l2.at(0), l2.at(1), l3.at(0), l3.at(1))
+/// if k != none { marker(k, shape: "circle"); label(k, [$k$]) }
+/// ```
+#let line-intersect(a1, b1, a2, b2) = {
+  let d1 = (b1.at(0) - a1.at(0), b1.at(1) - a1.at(1))
+  let d2 = (b2.at(0) - a2.at(0), b2.at(1) - a2.at(1))
+  // 叉积 = 0 即平行（含共线）
+  let den = d1.at(0) * d2.at(1) - d1.at(1) * d2.at(0)
+  if calc.abs(den) < 1e-9 { return none }
+  let t = ((a2.at(0) - a1.at(0)) * d2.at(1) - (a2.at(1) - a1.at(1)) * d2.at(0)) / den
+  (a1.at(0) + d1.at(0) * t, a1.at(1) + d1.at(1) * t)
+}
+
+/// 点在有向直线 a→b 的哪一侧：>0 左侧，<0 右侧，≈0 线上。
+/// 半平面交判断"交点是否在某个半平面外面"用的就是它。
+#let side-of(p, a, b) = {
+  let d = (b.at(0) - a.at(0), b.at(1) - a.at(1))
+  d.at(0) * (p.at(1) - a.at(1)) - d.at(1) * (p.at(0) - a.at(0))
+}
+
 /// 用一条有向直线裁凸多边形：保留 `side` 指的那一侧。
 ///
 /// 这就是半平面交的**一步**。`clip-line-convex` 只能把一条线裁到已有凸多边形里，

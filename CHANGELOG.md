@@ -4,6 +4,26 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.10.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the half-plane-intersection deque figures (11.16–11.18), where every panel
+hinges on one computed intersection and one side test.
+
+- Added `line-intersect(a1, b1, a2, b2)` -- intersection of two lines given by
+  point pairs, `none` when parallel. The deque figures annotate k = L2∩L3,
+  z = L1∩L2 and r = L4∩L5; each is what decides whether a half-plane is deleted.
+  These were the last coordinates being computed by hand.
+- Added `side-of(p, a, b)` -- which side of the directed line a→b a point falls
+  on (>0 left, <0 right, ≈0 on it). This is the predicate the algorithm actually
+  evaluates ("is k outside L4?"), so the figure and the code now agree.
+- Notes from drawing the same kind of panel three times: the initial polygon
+  handed to `halfplane-intersect` must be *tight* around the region. A generous
+  frame is not clipped away — it becomes part of the shaded area, so the figure
+  shows a big trapezoid where the book shows a small cell.
+- tests/api-040.typ gains exact-value assertions for both (including the
+  parallel case and both sides).
+
 ## 0.9.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
