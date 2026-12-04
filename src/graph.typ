@@ -174,9 +174,13 @@
 /// dashed: 虚线连边——BFS/拓扑排序图用虚线表示「这条边已经走过了」，
 ///         这是过程图最常见的表达；早期没有这个参数，调用方只能改用
 ///         draw-graph(dashed-edges:)，但那又拿不到两端缩进。
+/// bend:   拱起的幅度（单位与坐标一致），0 = 直线。
+///         **平行边**（欧拉图里 c 与 d 之间那两条）只能靠它分开：
+///         无向图不允许重边画成同一条线，而 CeTZ 没有「两点之间曲线」的图元。
+///         正值向左法线方向拱（沿 a→b 看过去），负值反向。
 #let draw-arc(pos, a, b, r-a: 0.28, r-b: 0.28, directed: true, label: none,
               off: (0.0, 0.0), color: none, dashed: false, weight: none,
-              t: theme) = {
+              bend: 0.0, label-off: none, t: theme) = {
   let pa = pos.at(str(a))
   let pb = pos.at(str(b))
   let dxs = pb.at(0) - pa.at(0)
@@ -186,14 +190,39 @@
   let uy = if len > 0.001 { dys / len } else { 0.0 }
   let sa = (pa.at(0) + ux * r-a, pa.at(1) + uy * r-a)
   let sb = (pb.at(0) - ux * r-b, pb.at(1) - uy * r-b)
-  if directed {
+
+  let w = if weight != none { weight } else { t.lw }
+  let c = if color == none { t.line } else { color }
+  let st = if dashed {
+    (paint: c, thickness: w, dash: "dashed")
+  } else { w + c }
+  let sc = t.arrow-scale
+
+  // 直线的中点；拱起时移到曲线顶点（= 贝塞尔的 m 控制点）
+  let straight-mid = ((sa.at(0) + sb.at(0)) / 2, (sa.at(1) + sb.at(1)) / 2)
+  let bent = calc.abs(bend) >= 0.001
+  let ctrl = (straight-mid.at(0) - uy * bend, straight-mid.at(1) + ux * bend)
+  let mid = if bent { ctrl } else { straight-mid }
+
+  if bent {
+    // 三次贝塞尔逼近以 ctrl 为控制点的二次曲线：c1 = a + 2/3(m-a)，c2 = b + 2/3(m-b)
+    let c1 = (sa.at(0) + 2 / 3 * (ctrl.at(0) - sa.at(0)),
+              sa.at(1) + 2 / 3 * (ctrl.at(1) - sa.at(1)))
+    let c2 = (sb.at(0) + 2 / 3 * (ctrl.at(0) - sb.at(0)),
+              sb.at(1) + 2 / 3 * (ctrl.at(1) - sb.at(1)))
+    let mark = if directed { (end: "stealth", fill: c, scale: sc) } else { none }
+    bezier(sa, sb, c1, c2, stroke: st, mark: mark)
+  } else if directed {
     arrow(sa, sb, dashed: dashed, color: color, weight: weight, t: t)
   } else {
     edge(sa, sb, dashed: dashed, color: color, weight: weight, t: t)
   }
+
   if label != none {
-    content(((sa.at(0) + sb.at(0)) / 2 + off.at(0),
-             (sa.at(1) + sb.at(1)) / 2 + off.at(1)),
+    let lo = if label-off == none { off } else {
+      (off.at(0) + label-off, off.at(1))
+    }
+    content((mid.at(0) + lo.at(0), mid.at(1) + lo.at(1)),
       text(size: t.fs, fill: t.text, weight: "medium")[#label])
   }
 }

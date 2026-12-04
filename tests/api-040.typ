@@ -78,3 +78,15 @@
   cols: 3,
 )
 #cap[6 · `state-strip(cols: 3)` 排成两行时，每个标注仍在自己的格子正下方。]
+
+// ---- 7. draw-arc(bend:)：平行边 / 重边 ----
+// 无向图里 c、d 之间两条边是同一个点对，只能靠 bend 一上一下拱开；
+// CeTZ 没有"两点之间曲线"的图元，早期只能手写 bezier 控制点。
+#canvas({
+  let pos = ("c": (0.0, 0.0), "d": (1.7, 0.0))
+  draw-arc(pos, "c", "d", r-a: 0.20, r-b: 0.20, directed: false, bend: 0.32)
+  draw-arc(pos, "c", "d", r-a: 0.20, r-b: 0.20, directed: false, bend: -0.32)
+  draw-arc(pos, "c", "d", r-a: 0.20, r-b: 0.20, directed: true, bend: 0.0)
+  draw-vertices(pos, labels: ("c": $c$, "d": $d$))
+}, length: 1cm)
+#cap[7 · `draw-arc(bend:)` 把 c↔d 的两条重边拱成一上一下；`bend: 0` 仍是直线。]

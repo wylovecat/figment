@@ -4,6 +4,23 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.5.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the same re-drawing pass: the Euler-tour figure needed two *parallel* edges
+between one pair of nodes, which the package could not express at all.
+
+- Added `draw-arc(bend:)`. A positive/negative bend bows the edge to one side, so
+  two edges over the same pair of nodes become two arcs instead of one line.
+  CeTZ has no "curve between two points" primitive, so callers were writing
+  `bezier` with hand-computed control points; `draw-arc` already owned the
+  edge trimming that a curved edge also needs, so the parameter belongs there.
+  A bent edge still honours `r-a`/`r-b` (both ends leave the ring at the right
+  angle), `dashed:`, `directed:` and `label:`, and its label sits on the curve's
+  apex rather than on the chord.
+- Added `label-off` to `draw-arc`, mirroring `draw-graph`: shift the label
+  horizontally without touching the curve geometry.
+
 ## 0.4.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
