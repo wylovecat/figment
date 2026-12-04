@@ -182,3 +182,24 @@
   }, length: 1cm)
 }
 #cap[12 · `line-intersect` 求交点（平行给 none），`side-of` 判左右侧 —— 半平面交的两个判定量。]
+
+// ---- 13. cell-map() / draw-cell-map()：字符串地图 ----
+// 迷宫/棋盘/状态网格用「字符串行」表达，改一格只改一个字符。
+#{
+  let map = (
+    ".....",
+    "..#..",
+    "..o..",
+  )
+  let spec = cell-map(map, ("#": rgb("#4b5159"), "o": rgb("#cdd0d6")))
+  // 两个非空格：# 在 (1,2)，o 在 (2,2)
+  assert(spec.len() == 2, message: "应只有 2 个着色格，得到 " + str(spec.len()))
+  assert(spec.at(0).ch == "#" and spec.at(0).row == 1 and spec.at(0).col == 2)
+  assert(spec.at(1).ch == "o" and spec.at(1).row == 2 and spec.at(1).col == 2)
+
+  canvas({
+    draw-cell-map(map, ("#": rgb("#4b5159"), "o": rgb("#cdd0d6")),
+      cw: 0.26, t: theme)
+  }, length: 1cm)
+}
+#cap[13 · `cell-map` 把字符串地图转成着色格列表；`draw-cell-map` 负责画。]

@@ -4,6 +4,30 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.11.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From an A*-search grid (4.6) and the confidence curve (1.1). The grid exposed a
+mapping that was being rewritten by hand each time; the curve only needed
+existing plot functions.
+
+- Added `cell-map(map, colors)` and `draw-cell-map(...)`. Maze / board / state
+  grids are best described as an array of strings, one character per cell: you
+  edit one character to move a wall, and rows and columns line up by
+  construction. What was still manual was turning characters into fills --
+  an `enumerate` over `enumerate` over a color lookup, repeated per figure.
+  `cell-map` produces the list (row, col, ch, fill); `draw-cell-map` renders it
+  on top of `grid-cells`.
+- `draw-cell-map` is render-only, per the package's core rule. The first draft
+  returned the grid geometry and immediately failed with
+  `cannot join array with dictionary` inside `canvas({..})` -- a drawing
+  function cannot also be a pure function.
+- Both `rect` and `line` had to be written `draw.rect` / `draw.line` here: this
+  file does `import draw: *`, and CeTZ exports its own. Same trap as the
+  `grid`/`align` case documented in 0.8.0; it is easy to reintroduce in any new
+  module.
+- tests/api-040.typ asserts the produced cell list (count, order, coordinates).
+
 ## 0.10.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).

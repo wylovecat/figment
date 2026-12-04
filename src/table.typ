@@ -28,6 +28,58 @@
    total-w: cols * w, total-h: rows * h)
 }
 
+/// 用字符串行描述的格子地图 → 每格该填什么色。
+///
+/// 迷宫、棋盘、状态网格这类图，用「字符串行」表达比逐个写坐标可靠得多：
+/// 改一格只改一个字符，行列位置天然对齐；手写坐标时错一格肉眼很难发现。
+/// 而按字符查颜色又要写一遍 `rows.enumerate()` 的嵌套循环 —— 每张图重复一次。
+///
+/// ```typst
+/// #let map = (".....", "..#..", "..o..")
+/// #let spec = cell-map(map, "#": rgb("#4b5159"), "o": rgb("#cdd0d6"))
+/// // spec: ((row: 2, col: 2, ch: "o", fill: ..), ...)，按绘制顺序给出
+/// ```
+///
+/// 返回数组，元素含 row（自上而下、0 基）、col、ch、fill。
+/// 未在 `colors` 里登记的字符视为空格，不产出。
+#let cell-map(map, colors) = {
+  let out = ()
+  for (r, row) in map.enumerate() {
+    for c in range(row.len()) {
+      let ch = row.at(c)
+      if ch in colors {
+        out.push((row: r, col: c, ch: ch, fill: colors.at(ch)))
+      }
+    }
+  }
+  out
+}
+
+/// 画格子地图。map 是字符串行数组，colors 是字符 → 填充色的字典。
+/// 空格（未登记的字符）不填色，只保留网格线。
+#let draw-cell-map(map, colors, cw: 0.34, ch: none, x: 0.0, y: 0.0,
+                   line-color: rgb("#b4b9c1"), grid: true, t: theme) = {
+  let h = if ch == none { cw } else { ch }
+  let rows = map.len()
+  let cols = map.at(0).len()
+  let cells = grid-cells(rows, cols, x: x, y: y, cw: cw, ch: h, t: t)
+  for c in cell-map(map, colors) {
+    let k = str(c.row) + "," + str(c.col)
+    let p = cells.cells.at(k)
+    draw.rect(p, (p.at(0) + cw, p.at(1) + h), fill: c.fill, stroke: none)
+  }
+  if grid {
+    for i in range(cols + 1) {
+      draw.line((x + i * cw, y), (x + i * cw, y + rows * h),
+        stroke: t.lw-thin + line-color)
+    }
+    for j in range(rows + 1) {
+      draw.line((x, y + j * h), (x + cols * cw, y + j * h),
+        stroke: t.lw-thin + line-color)
+    }
+  }
+}
+
 // ---------- 渲染 ----------
 
 /// 二维格子表。
