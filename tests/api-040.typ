@@ -203,3 +203,19 @@
   }, length: 1cm)
 }
 #cap[13 · `cell-map` 把字符串地图转成着色格列表；`draw-cell-map` 负责画。]
+
+// ---- 14. draw-interval-bars()：活动安排 / 区间覆盖 ----
+// (标签, 开始, 结束, 是否冲突)；冲突时右端画 ×
+#canvas({
+  draw-interval-bars(
+    (
+      (1, 1.0, 2.8, false),
+      (2, 0.0, 3.4, true),
+      (3, 3.0, 4.6, false),
+      (4, 4.8, 6.6, true),
+      (5, 6.8, 8.4, false),
+    ),
+    unit: 0.30, row-h: 0.44, bar-h: 0.14, fs: 6pt, t: theme,
+  )
+}, length: 1cm)
+#cap[14 · `draw-interval-bars` 用数据画区间条；第 4 个字段为 true 时右端打 ×。]

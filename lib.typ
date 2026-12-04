@@ -3,7 +3,7 @@
 // 包入口。汇总 re-export 各模块。
 //
 // 典型用法：
-//   #import "@local/figment:0.11.0": *
+//   #import "@local/figment:0.12.0": *
 //   #canvas({
 //     let pos = binary-pos(7)          // 纯函数：算坐标（可返回值）
 //     draw-tree(pos, edges)            // 绘图：不返回值
@@ -52,7 +52,7 @@
 
 // ---- 坐标轴与函数曲线 ----
 #import "src/plot.typ": (
-  axes-map, sample-fn, draw-axes, draw-curve, draw-legend,
+  axes-map, sample-fn, draw-axes, draw-curve, draw-legend, draw-interval-bars,
   draw-plot-point, draw-line-through,
 )
 

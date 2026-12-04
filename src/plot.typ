@@ -134,3 +134,52 @@
   }
   line(p1, p2, stroke: st)
 }
+
+// ============================================================
+// 区间条（甘特图 / 活动安排 / 区间覆盖）
+// ============================================================
+
+/// 一串横向区间条，按行自上而下排列。
+///
+/// 活动选择、区间覆盖、时间轴、树状数组的分层管辖区间，画法都是同一个：
+/// 每行一条横条，位置由 (start, end) 决定，左边标名字，右端可能打个 ×。
+/// 这段循环每处都要重写一遍，而且**坐标换算每次都容易差一格** ——
+/// 条的起点是 start*w 还是 (start-1)*w，取决于区间是 0 基还是 1 基。
+///
+/// ```typst
+/// // (标签, 开始, 结束, 是否冲突)
+/// #draw-interval-bars(
+///   ((1, 1.0, 2.9, false), (2, 0.0, 3.6, true)),
+///   unit: 0.44, t: theme,
+/// )
+/// ```
+///
+/// - `unit`：每个时间单位的长度（唯一的缩放参数）
+/// - `bar-h` / `row-h`：条高与行高
+/// - `clash` 为 true 时在条的右端画 ×
+/// - `color`：条的填充色
+///
+/// 纯渲染函数，不返回值（figment 的核心约定）。
+#let draw-interval-bars(items, unit: 0.44, row-h: 0.66, bar-h: 0.20,
+                        color: rgb("#9aa0a8"), clash-size: 0.10,
+                        fs: none, x: 0.0, y: 0.0, t: theme) = {
+  let fsz = if fs == none { t.fs } else { fs }
+  for (i, it) in items.enumerate() {
+    let (label, start, end) = (it.at(0), it.at(1), it.at(2))
+    let clash = if it.len() >= 4 { it.at(3) } else { false }
+    // 第 0 项在最上面
+    let yb = y + (items.len() - 1 - i) * row-h
+    // 标签放在条的左前方
+    draw.content((x + start * unit - 0.18, yb + bar-h / 2),
+      anchor: "east", text(size: fsz, [#label]))
+    draw.rect((x + start * unit, yb), (x + end * unit, yb + bar-h),
+      fill: color, stroke: none)
+    if clash {
+      // × 紧贴条的右端：表示"与别的活动冲突，不选"
+      let (cx, cy) = (x + end * unit, yb + bar-h / 2)
+      let s = clash-size
+      draw.line((cx - s, cy - s), (cx + 2 * s, cy + s), stroke: t.lw + t.line)
+      draw.line((cx - s, cy + s), (cx + 2 * s, cy - s), stroke: t.lw + t.line)
+    }
+  }
+}

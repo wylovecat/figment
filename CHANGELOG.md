@@ -4,6 +4,24 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.12.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From three figures in one round: a line/plane intersection, a Fenwick tree
+diagram, and an activity-selection chart. The first two used existing pieces; the
+third exposed a loop that keeps getting rewritten.
+
+- Added `draw-interval-bars(items, unit:, row-h:, bar-h:, fs:)`. Activity
+  selection, interval covering, timelines and Fenwick layers are all "one
+  horizontal bar per row, positioned by (start, end), labelled on the left,
+  sometimes ×-ed on the right". Items are `(label, start, end, clash)`. The one
+  real decision -- whether a bar starts at `start*w` or `(start-1)*w`, i.e.
+  whether the data is 0- or 1-based -- is now made in one place instead of per
+  figure.
+- The Fenwick diagram (5.28) needed no new API: `lb(x)` plus `draw.rect` and
+  draw-order taken care of (lines first, otherwise the bars cover them).
+- tests/api-040.typ gains the interval-bars case.
+
 ## 0.11.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
