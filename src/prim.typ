@@ -422,3 +422,35 @@
   let c2 = (a.at(0) + (b.at(0) - a.at(0)) * 0.88, base - drop)
   bezier(a, b, c1, c2, stroke: st, mark: (end: "stealth", scale: 0.55))
 }
+
+/// 直角标记：在 corner 处画一个小方框，表示 angle-to-1 与 angle-to-2 垂直。
+///
+/// 几何图里到处都是直角：点到直线的垂足、对称点的中垂足、投影的落点。
+/// 手写要算两条边的单位向量、再各自平移一个边长 —— 这段代码在本书图里
+/// 已经重写过三次（点积投影、点到直线投影、对称点），每次都算错一次方向。
+///
+/// `size` 是小方框的边长；`two` 是方框开口的方向（朝向哪两条边之间）。
+///
+/// ```typst
+/// #right-angle(foot, p, line-end, size: 0.10)
+/// ```
+#let right-angle(corner, one, two, size: 0.10, weight: none, color: none,
+                 t: theme) = {
+  let w = if weight == none { t.lw-thin } else { weight }
+  let c = if color == none { t.line } else { color }
+  let unit(p) = {
+    let dx = p.at(0) - corner.at(0)
+    let dy = p.at(1) - corner.at(1)
+    let len = calc.sqrt(dx * dx + dy * dy)
+    (dx / len, dy / len)
+  }
+  let (u1x, u1y) = unit(one)
+  let (u2x, u2y) = unit(two)
+  let a = (corner.at(0) + u1x * size, corner.at(1) + u1y * size)
+  let b = (a.at(0) + u2x * size, a.at(1) + u2y * size)
+  let d = (corner.at(0) + u2x * size, corner.at(1) + u2y * size)
+  // 两笔，不闭合：方框的第四边由两条原始线充当。
+  // 必须写 draw.line —— 本文件 import draw: *，裸 line 会被 CeTZ 的版本遮蔽。
+  draw.line(a, b, stroke: w + c)
+  draw.line(b, d, stroke: w + c)
+}

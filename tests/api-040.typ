@@ -237,3 +237,20 @@
   draw-bezier-arc(x0, cw, 0.0, 0, 4, drop: 0.40, t: theme)
 }, length: 1cm)
 #cap[15 · `draw-bezier-arc` 画相邻格与跨格两种推导弧；弧高由 `drop` 控制。]
+
+// ---- 16. right-angle()：直角标记 ----
+// 垂足、对称点的中垂足、投影落点都要用。手写要算两条单位向量再平移。
+#canvas({
+  let O = (0.0, 0.0)
+  let A = (0.60, 1.05)
+  let B = (1.60, 0.24)
+  let denom = B.at(0) * B.at(0) + B.at(1) * B.at(1)
+  let t = (A.at(0) * B.at(0) + A.at(1) * B.at(1)) / denom
+  let F = (B.at(0) * t, B.at(1) * t)          // A 在 OB 上的垂足
+  arrow(O, A, t: theme)
+  arrow(O, B, t: theme)
+  draw.line(A, F, stroke: (paint: theme.gray, dash: "dashed"))
+  // 直角在 F 处，两条边分别指向 A 与 B 的方向
+  right-angle(F, A, B, size: 0.09, t: theme)
+}, length: 1cm)
+#cap[16 · `right-angle(corner, one, two)` 在 corner 处画直角方框。]

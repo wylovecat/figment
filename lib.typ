@@ -3,7 +3,7 @@
 // 包入口。汇总 re-export 各模块。
 //
 // 典型用法：
-//   #import "@local/figment:0.13.0": *
+//   #import "@local/figment:0.14.0": *
 //   #canvas({
 //     let pos = binary-pos(7)          // 纯函数：算坐标（可返回值）
 //     draw-tree(pos, edges)            // 绘图：不返回值
@@ -35,7 +35,7 @@
   node, point, cell, label, cross, marker, halo, bracket,
   arrow, edge, poly, ortho-link,
   cell-mid, draw-ellipse,
-  tag, badge, edge-label, edge-label-pair, strike, draw-bezier-arc,
+  tag, badge, edge-label, edge-label-pair, strike, draw-bezier-arc, right-angle,
   subtree, brace, rotate-arc, stage-arrow,
 )
 

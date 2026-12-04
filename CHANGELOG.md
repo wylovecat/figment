@@ -4,6 +4,23 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.14.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the vector/line basics in 11.1: projection onto a line, the mirror point,
+and the intersection of two lines. The same tiny square had now been hand-drawn
+three times.
+
+- Added `right-angle(corner, one, two, size:)`. Every perpendicular in a geometry
+  figure needs it: the foot of a perpendicular, the midpoint foot of a mirror
+  point, the landing point of a projection. Hand-drawn it means computing two
+  unit vectors and offsetting along each -- and the direction was got wrong at
+  least once per figure.
+- `draw.line` had to be prefixed here too. This is the fourth module where
+  `import draw: *` shadows a Typst builtin used inside it (`grid`, `align`,
+  `rect`, `line`). Any new figment module should be assumed to need `draw.*`
+  until proven otherwise.
+- tests/api-040.typ gains the projected-foot case.
 ## 0.13.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
