@@ -4,6 +4,19 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.7.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the max-flow figures (Ford-Fulkerson residual network, Dinic degree
+counting), where every edge carries two labels on opposite sides.
+
+- Added `edge-label-pair(a, b, left, right, k:, at-t:)`. A residual-network edge
+  shows "flow/capacity" on one side and "residual capacity" on the other. Written
+  by hand as two `edge-label` calls, the two offsets were typed independently and
+  ended up unequal (0.20 vs 0.22), so the two numbers sat at different distances
+  from the line and the pair looked sloppy. One `k` now sets both, symmetric by
+  construction.
+
 ## 0.6.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).

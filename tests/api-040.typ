@@ -104,3 +104,15 @@
   draw-vertices(pos, labels: ("1": [1], "2": [2], "5": [5]))
 }, length: 1cm)
 #cap[8 · `strike(a, b, at:)` 在边上打 ×；配合 `edge-label(at-t:)` 与权重错开。]
+
+// ---- 9. edge-label-pair()：边两侧各一个标注 ----
+// 残留网络图每条边要挂"流量/容量"和"残余容量"，分居两侧。
+// 手写两次 edge-label(k: ±d) 时两个 d 极易写成不等的数，两行字就不对称。
+#canvas({
+  let pos = ("s": (0.0, 1.2), "a": (0.0, 0.0))
+  draw-arc(pos, "s", "a", r-a: 0.18, r-b: 0.18)
+  edge-label-pair(pos.at("s"), pos.at("a"),
+    text(underline("2/2")), text(style: "italic")[0], k: 0.22, fs: 6pt)
+  draw-vertices(pos, labels: ("s": $s$, "a": $a$))
+}, length: 1cm)
+#cap[9 · `edge-label-pair` 只给一个 `k`，两侧自动对称。]

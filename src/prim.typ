@@ -301,6 +301,24 @@
     weight: weight, font: font, t: t)
 }
 
+/// 一条边两侧各一个标注（流量/容量 + 残余容量、上下界、权值与编号）。
+///
+/// 手写两次 `edge-label(k: +d)` / `edge-label(k: -d)` 时，两个 d 极易写成
+/// 不等的数（0.20 与 0.22），两行字于是不对称地贴在边两侧；而且两个 d
+/// 都要跟着字号、边方向反复试。这里只给一个 `k`，两侧自动对称。
+///
+/// ```typst
+/// edge-label-pair(a, b, text(underline("3/5")), text(style: "italic")[2],
+///   k: 0.22, at-t: 0.5)
+/// ```
+#let edge-label-pair(a, b, left, right, k: 0.20, at-t: 0.5,
+                     fs: none, weight: "medium", font: none, t: theme) = {
+  edge-label(a, b, left, k: k, at-t: at-t, fs: fs, weight: weight,
+    font: font, t: t)
+  edge-label(a, b, right, k: -k, at-t: at-t, fs: fs, weight: weight,
+    font: font, t: t)
+}
+
 // ---------- 结构块 ----------
 /// 三角形子树块（表示省略的子树，标注高度/规模）
 #let subtree(pos, label, w: 0.52, h: 0.46, dashed: false,

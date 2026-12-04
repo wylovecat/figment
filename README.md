@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.5.3": canvas
-#import "@preview/figment:0.6.0": *
+#import "@preview/figment:0.7.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/figment:0.6.0": *
+#import "@local/figment:0.7.0": *
 ```
 
 ### From the preview namespace
@@ -46,7 +46,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/figment:0.6.0": *
+#import "@preview/figment:0.7.0": *
 ```
 
 ## Preview
@@ -283,6 +283,7 @@ arrow(a, b, scale:)   edge(a, b)   poly(..pts, scale:)   ortho-link(a, b)
 label(pos, body, fs:, fill:, anchor:, font:)   // 纯文字，无底板
 tag(pos, body, anchor:, fill:, color:, stroke:)
 strike(a, b, at:, size:)   // 在边上打 ×：该边被否决
+edge-label-pair(a, b, left, right, k:, at-t:)  // 边的两侧各一个标注
 badge(pos, body, dir:)   edge-label(a, b, body, off:, k:)   // k = 沿左法线让开的距离
 subtree(pos, label, dashed:)   brace(a, b, label:)
 rotate-arc(center, radius:, from:, to:, label:)   stage-arrow(from, to, label:)
