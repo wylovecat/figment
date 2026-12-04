@@ -11,10 +11,13 @@
   fill2: rgb("#eef4fb"),       // 更浅填充（数组格底）
   accent: rgb("#c8452f"),      // 强调（当前结点/答案）
   gray: rgb("#8b98a5"),        // 辅助线/虚边
+  rule: rgb("#c4c4c4"),        // 面板/框线（比 gray 更浅，压不住内容）
+  faint: rgb("#f7f7f5"),       // 浅底（内嵌小面板、表头）
   text: rgb("#1a1a1a"),
   visited: rgb("#dbe9f7"),     // 已访问
   current: rgb("#f6d9d2"),     // 当前处理
   answer: rgb("#e3f0dc"),      // 答案路径
+  font: none,                 // 图内字族；none = 沿用文档字体
   // ---- 尺寸 ----
   lw: 0.85pt,                  // 主线条宽
   lw-thin: 0.6pt,              // 辅助线宽
@@ -38,7 +41,10 @@
   fill2: rgb("#f4f4f4"),
   accent: rgb("#9C2B23"),
   gray: rgb("#7a7a7a"),
+  rule: rgb("#b5b5b5"),
+  faint: rgb("#f7f7f5"),
   text: rgb("#111111"),
+  font: none,
   lw: 0.7pt,
   lw-thin: 0.5pt,
   r: 0.17,

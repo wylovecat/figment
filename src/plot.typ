@@ -6,7 +6,7 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "prim.typ": tag, dot, poly
+#import "prim.typ": tag, point, poly
 
 // ---------- 纯算术 ----------
 
@@ -112,7 +112,7 @@
 /// 轴上打点（斜率优化的 j1/j2/j3 那种）
 #let draw-plot-point(p, label: none, off: (0.0, 0.30), color: none, r: 0.075, t: theme) = {
   let c = if color == none { t.line } else { color }
-  dot(p, r: r, color: c, t: t)
+  point(p, r: r, color: c, t: t)
   if label != none {
     content((p.at(0) + off.at(0), p.at(1) + off.at(1)),
       text(size: t.fs, fill: t.text, weight: "medium")[#label])

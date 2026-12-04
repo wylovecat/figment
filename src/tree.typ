@@ -10,8 +10,8 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "util.typ": depth-of, pair-key
-#import "prim.typ": node, edge, arrow, tag, badge, subtree, ortho-link
+#import "util.typ": depth-of, pair-key, edge-get
+#import "prim.typ": node, edge, arrow, tag, badge, subtree, ortho-link, edge-label
 
 // ============================================================
 // 布局（纯函数，可返回值）
@@ -20,7 +20,9 @@
 /// 层序编号的二叉堆式布局。
 /// 结点 1..n 按完全二叉树层序编号，第 d 层（0 起）有 2^d 个槽位。
 /// → ("1": (x, y), "2": (x, y), ...)
-#let binary-pos(n, dx: none, dy: none, cx: 0.0, t: theme) = {
+/// compact: true 时按「该层真正有几个结点」排布，不按 2^d 满槽位。
+/// n=4 这类不满的堆，按满槽位排会把 4 号结点推到 -2.3·dx，看着像画错了腿。
+#let binary-pos(n, dx: none, dy: none, cx: 0.0, cy: 0.0, compact: false, t: theme) = {
   let stepx = if dx == none { t.dx } else { dx }
   let stepy = if dy == none { t.dy } else { dy }
   let maxd = depth-of(n)
@@ -29,8 +31,14 @@
     let d = depth-of(i)
     let slots = calc.pow(2, d)
     let idx = i - slots                      // 该层内的序号（0 起）
-    let x = cx + (idx - (slots - 1) / 2) * stepx
-    let y = (maxd - d) * stepy
+    let x = if compact {
+      // 本层实际有几个结点：2^d 与 n - (2^d - 1) 取小
+      let m = calc.min(slots, n - (slots - 1))
+      cx + (idx - (m - 1) / 2) * stepx
+    } else {
+      cx + (idx - (slots - 1) / 2) * stepx
+    }
+    let y = cy + (maxd - d) * stepy
     pos.insert(str(i), (x, y))
   }
   pos
@@ -50,7 +58,7 @@
 /// children: ("A": ("B", "C"), "B": ("D",), ...)，键为结点名
 /// 叶子从左往右依次排开，父结点居中于其子树跨度。
 /// → (pos: ("A": (x,y), ...), order: (...))
-#let tree-pos(children, root: none, dx: none, dy: none, cx: 0.0, t: theme) = {
+#let tree-pos(children, root: none, dx: none, dy: none, cx: 0.0, cy: 0.0, t: theme) = {
   let stepx = if dx == none { t.dx } else { dx }
   let stepy = if dy == none { t.dy } else { dy }
   let r = if root == none { children.keys().first() } else { root }
@@ -84,7 +92,7 @@
 
   let pos = (:)
   for (k, x) in xs {
-    pos.insert(k, (cx + x, (maxd - depth.at(k)) * stepy))
+    pos.insert(k, (cx + x, cy + (maxd - depth.at(k)) * stepy))
   }
   (pos: pos, depth: depth)
 }
@@ -116,18 +124,18 @@
   for (a, b) in edges {
     let pa = pos.at(a)
     let pb = pos.at(b)
-    let d = (a, b) in edge-dashed
+    let d = edge-get(edge-dashed, a, b, default: false)
     if d {
       edge(pa, pb, dashed: true, t: t)
     } else {
       edge(pa, pb, t: t)
     }
-    let ek = pair-key(a, b)
-    if ek in edge-labels {
-      let lab = edge-labels.at(ek)
-      content(((pa.at(0) + pb.at(0)) / 2 - 0.16,
-               (pa.at(1) + pb.at(1)) / 2 + 0.04),
-        text(size: t.fs-sm, fill: t.text)[#lab])
+    let elab = edge-get(edge-labels, a, b)
+    if elab != none {
+      // 用统一的边上标注定位：k 是沿左法线让开的距离，斜边不会被压住；
+      // 带白底，竖边的标注不会和边线叠在一起
+      edge-label(pa, pb, elab, k: 0.20, fs: t.fs-sm, fill: white, plate: white,
+        font: t.font, t: t)
     }
   }
   // 再画结点

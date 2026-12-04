@@ -8,45 +8,86 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
+#import "util.typ": at-perp
+
+// 把字族塞进 text() 的参数表：text(font: none) 不合法，只有真给了才带。
+// 中文图里这一条是硬需求——包内所有 text() 都不设 font 时，
+// tag/badge 里的汉字会掉成豆腐块（正文的 set text 穿不进 CeTZ 的 content）。
+#let _topt(font, t) = {
+  let f = if font != none { font } else { t.font }
+  if f == none { (:) } else { (font: f) }
+}
 
 // ---------- 结点 ----------
 /// 圆结点
-#let node(pos, label, r: none, fill: white, stroke: none,
-          label-fill: none, fs: none, t: theme) = {
+/// stroke 是**线宽**，stroke-color 是描边颜色（默认主题色）。
+/// 「根/重心/答案端点用另一个颜色的圈」是算法图最常见的强调手段。
+#let node(pos, label, r: none, fill: white, stroke: none, stroke-color: none,
+          label-fill: none, fs: none, font: none, t: theme) = {
   let rr = if r == none { t.r } else { r }
   let sw = if stroke == none { t.lw } else { stroke }
-  circle(pos, radius: rr, fill: fill, stroke: sw + t.node)
+  let sc = if stroke-color == none { t.node } else { stroke-color }
+  circle(pos, radius: rr, fill: fill, stroke: sw + sc)
   if label != none {
-    content(pos, text(
+    let opts = (
       size: if fs == none { t.fs } else { fs },
       fill: if label-fill == none { t.text } else { label-fill },
       weight: "medium",
-    )[#label])
+    ) + _topt(font, t)
+    content(pos, text(..opts)[#label])
   }
 }
 
-/// 实心小点（几何图用）
-#let dot(pos, r: 0.085, color: none, t: theme) = {
+/// 结点外圈的第二道光环：重心、直径端点、答案起点这类要「再点一次」的结点。
+/// gap 是光环与结点边缘的间距；只画圈不填充，所以压在别的线上也看得见。
+#let halo(pos, r: none, gap: 0.08, color: none, weight: none, t: theme) = {
+  let rr = if r == none { t.r } else { r }
+  let c = if color == none { t.accent } else { color }
+  let w = if weight == none { t.lw } else { weight }
+  circle(pos, radius: rr + gap, fill: none, stroke: w + c)
+}
+
+/// 记号：实心/空心 圆点、方块、菱形（可见点、被挡点、障碍格）。
+/// dot() 只给圆形，棋盘/方阵类图要方块，图上混用两种形状才分得清「已选/未选」。
+#let marker(p, shape: "circle", size: 0.085, fill: none, stroke: none, t: theme) = {
+  let f = if fill == none { t.line } else { fill }
+  let (x, y) = (p.at(0), p.at(1))
+  if shape == "square" {
+    rect((x - size, y - size), (rel: (2 * size, 2 * size)), fill: f, stroke: stroke)
+  } else if shape == "diamond" {
+    line((x, y + size), (x + size, y), (x, y - size), (x - size, y),
+      close: true, fill: f, stroke: stroke)
+  } else {
+    circle(p, radius: size, fill: f, stroke: stroke)
+  }
+}
+
+/// 实心小点（几何图用）。
+/// 名字是 point 不是 dot：dot 是 Typst 数学里的 `dot` 符号，
+/// 一旦 `import *` 带进符号表，`$a dot b$` 会静默排成字母 d-o-t。
+#let point(pos, r: 0.085, color: none, t: theme) = {
   circle(pos, radius: r, fill: if color == none { t.line } else { color }, stroke: none)
 }
 
 /// 方格子（左下角 + 宽高）
 #let cell(pos, w, h, label: none, fill: white, stroke: none, fs: none,
-          label-fill: none, t: theme) = {
+          label-fill: none, font: none, t: theme) = {
   let sw = if stroke == none { t.lw } else { stroke }
   rect(pos, (rel: (w, h)), fill: fill, stroke: sw + t.node)
   if label != none {
-    content((pos.at(0) + w / 2, pos.at(1) + h / 2), text(
+    let opts = (
       size: if fs == none { t.fs } else { fs },
       fill: if label-fill == none { t.text } else { label-fill },
-    )[#label])
+    ) + _topt(font, t)
+    content((pos.at(0) + w / 2, pos.at(1) + h / 2), text(..opts)[#label])
   }
 }
 
 // ---------- 连边 ----------
 /// 有向边（实心箭头）
+/// scale 是箭头相对线宽的放大倍数：书版小字号下 1.45 像黑三角，压到 1.1 就正常。
 #let arrow(a, b, weight: none, dashed: false, mark: "stealth",
-           color: none, stroke: none, t: theme) = {
+           color: none, stroke: none, scale: 1.45, t: theme) = {
   let w = if weight != none { weight } else if stroke != none { stroke } else { t.lw }
   let c = if color == none { t.line } else { color }
   let st = if dashed {
@@ -54,7 +95,7 @@
   } else {
     w + c
   }
-  line(a, b, stroke: st, mark: (end: mark, fill: c, scale: 1.45))
+  line(a, b, stroke: st, mark: (end: mark, fill: c, scale: scale))
 }
 
 /// 无向边
@@ -73,7 +114,7 @@
 /// 箭头样式与 arrow() 保持一致（同为 stealth + 相同缩放），
 /// 早期写死的 "straight" + 0.9 会导致折线箭头明显小于直线箭头。
 #let poly(..points, weight: none, color: none, dashed: false,
-          arrow-end: false, stroke: none, mark: "stealth", t: theme) = {
+          arrow-end: false, stroke: none, mark: "stealth", scale: 1.45, t: theme) = {
   let w = if weight != none { weight } else if stroke != none { stroke } else { t.lw }
   let c = if color == none { t.line } else { color }
   let st = if dashed {
@@ -81,7 +122,7 @@
   } else {
     w + c
   }
-  let marks = if arrow-end { (end: mark, fill: c, scale: 1.45) } else { none }
+  let marks = if arrow-end { (end: mark, fill: c, scale: scale) } else { none }
   line(..points.pos(), stroke: st, mark: marks)
 }
 
@@ -122,11 +163,20 @@
 /// 椭圆（四段三次贝塞尔逼近，k = 0.5523 为标准圆弧常数）。
 /// 命名为 draw-ellipse 而非 ellipse：后者是 Typst 0.13+ 的内置形状函数，
 /// 转出同名符号会遮蔽它（与 content 同类问题）。
-#let draw-ellipse(center, rx, ry, weight: none, color: none, dashed: false, t: theme) = {
+#let draw-ellipse(center, rx, ry, weight: none, color: none, dashed: false,
+                 fill: none, t: theme) = {
   let w = if weight != none { weight } else { t.lw }
   let c = if color == none { t.line } else { color }
   let st = if dashed { (paint: c, thickness: w, dash: "dashed") } else { w + c }
   let (x, y) = (center.at(0), center.at(1))
+  // 先铺填充：用 72 边形近似，CeTZ 的 bezier 只给单段路径，不好一键闭合填充
+  if fill != none {
+    let pts = range(72).map(i => {
+      let a = 360deg * i / 72
+      (x + rx * calc.cos(a), y + ry * calc.sin(a))
+    })
+    line(..pts, close: true, fill: fill, stroke: none)
+  }
   let kx = rx * 0.5523
   let ky = ry * 0.5523
   let segs = (
@@ -146,13 +196,18 @@
 /// 0.1.0 早期版本把 fill 当字色，导致 tag(fill: white) 变成白字白底，
 /// 后来所有「给标注加白底」的调用都静默失效——现已纠正为底板语义。
 /// 需要描边底板时给 stroke。
+/// plate: 是 fill: 的别名（语义更直白：它是压在字下面的底板）。
+/// 0.2.0 之前只有一个 fill:，六张图的作者都先把它当字色用错过一次。
 #let tag(pos, body, anchor: "center", fs: none, fill: none, color: none,
-         stroke: none, inset: 1.6pt, weight: "regular", t: theme) = {
-  let txt = text(
+         stroke: none, inset: 1.6pt, weight: "regular", font: none,
+         plate: none, t: theme) = {
+  if plate != none and fill == none { fill = plate }
+  let opts = (
     size: if fs == none { t.fs } else { fs },
     fill: if color == none { t.text } else { color },
     weight: weight,
-  )[#body]
+  ) + _topt(font, t)
+  let txt = text(..opts)[#body]
   let body2 = if fill == none and stroke == none {
     txt
   } else {
@@ -167,6 +222,30 @@
   content(pos, anchor: anchor, body2)
 }
 
+/// 纯文字标注：没有底板，不压线。
+/// 与 tag() 的分工：tag 是「盖在图线上的标注」（自带白底），
+/// label 是「本就在空白处的字」（标题、说明行、轴标签）。
+/// font 传 none 时沿用文档字体，书稿里通常传自已的正文字族。
+#let label(pos, body, fs: none, fill: none, anchor: "center",
+           font: none, weight: "regular", t: theme) = {
+  // text(font: none) 不合法：只有真给了字族才把 font 塞进参数表
+  let opts = (
+    size: if fs == none { t.fs } else { fs },
+    fill: if fill == none { t.text } else { fill },
+    weight: weight,
+  ) + _topt(font, t)
+  content(pos, anchor: anchor, text(..opts)[#body])
+}
+
+/// 叉号：标「这条边被删掉」「这个方案不可行」。
+#let cross(p, size: 0.14, weight: none, color: none, t: theme) = {
+  let w = if weight == none { t.lw } else { weight }
+  let c = if color == none { t.line } else { color }
+  let (x, y) = (p.at(0), p.at(1))
+  line((x - size, y - size), (x + size, y + size), stroke: w + c)
+  line((x + size, y - size), (x - size, y + size), stroke: w + c)
+}
+
 /// 结点旁的小徽标（层序编号、访问次序）
 /// 结点旁的小徽标（层序编号、访问次序）。
 /// dir 支持 "n"/"s"/"e"/"w" 四正方向与 "ne"/"nw"/"se"/"sw" 四斜角。
@@ -178,18 +257,26 @@
   let ax = if dir.contains("e") { "west" } else if dir.contains("w") { "east" } else { "center" }
   let ay = if dir.contains("n") { "south" } else if dir.contains("s") { "north" } else { "horizon" }
   let anchor = if ax == "center" and ay == "horizon" { "center" } else if ax == "center" { ay } else if ay == "horizon" { ax } else { ay + "-" + ax }
-  content((pos.at(0) + dx, pos.at(1) + dy), anchor: anchor, text(
+  content((pos.at(0) + dx, pos.at(1) + dy), anchor: anchor, text(..(
     size: if fs == none { t.fs-sm } else { fs },
     fill: if fill == none { t.gray } else { fill },
-  )[#body])
+  ) + _topt(none, t))[#body])
 }
 
-/// 边中点标注（支持偏移）
-#let edge-label(a, b, body, off: (0.0, 0.0), fs: none, fill: none,
-                weight: "medium", t: theme) = {
-  let mx = (a.at(0) + b.at(0)) / 2 + off.at(0)
-  let my = (a.at(1) + b.at(1)) / 2 + off.at(1)
-  tag((mx, my), body, fs: fs, fill: fill, weight: weight, t: t)
+/// 边标注：给 k 时按「沿左法线让开 k」定位（k>0 在 a→b 左侧），
+/// 给 off 时按直角坐标偏移。两者同给时 k 优先。
+/// 这是画带权图最常用的一次定位：手算 dx/len 的那套三角推导见 util.at-perp。
+#let edge-label(a, b, body, off: (0.0, 0.0), k: none, at-t: 0.5,
+                fs: none, fill: none, color: none, weight: "medium",
+                anchor: "center", font: none, t: theme) = {
+  let p = if k != none {
+    at-perp(a, b, k, t: at-t)
+  } else {
+    ((a.at(0) + b.at(0)) / 2 + off.at(0),
+     (a.at(1) + b.at(1)) / 2 + off.at(1))
+  }
+  tag(p, body, anchor: anchor, fs: fs, fill: fill, color: color,
+    weight: weight, font: font, t: t)
 }
 
 // ---------- 结构块 ----------
@@ -205,25 +292,33 @@
   }
   line((x - w / 2, y), (x + w / 2, y), (x, y + h), close: true, fill: f, stroke: st)
   if label != none {
-    content((x, y + h * 0.28), text(size: t.fs-sm, fill: t.text)[#label])
+    content((x, y + h * 0.28), text(..((size: t.fs-sm, fill: t.text) + _topt(none, t)))[#label])
   }
 }
 
-/// 区间 / 子树范围标注（横线 + 两端短竖 + 居中标签）
-#let brace(a, b, above: 0.22, label: none, fs: none, color: none, t: theme) = {
+/// 区间 / 子树范围标注（横线 + 两端短竖 + 居中标签）。
+/// 端刺用普通短线画，不用箭头符号：`mark: "straight"` 在 0.9pt 下会看成箭头。
+/// dir 决定括号挂在链的哪一侧："up"（默认，端刺向上、标签在上）或 "down"。
+#let brace(a, b, above: 0.22, label: none, fs: none, color: none,
+           dir: "up", label-gap: 0.10, t: theme) = {
   let c = if color == none { t.gray } else { color }
+  let sgn = if dir == "down" { -1.0 } else { 1.0 }
   let (x1, y1) = (a.at(0), a.at(1))
   let (x2, y2) = (b.at(0), b.at(1))
-  line((x1, y1 - above), (x1, y1), stroke: t.lw-thin + c,
-    mark: (end: "straight", fill: c, scale: 0.55))
+  line((x1, y1), (x1, y1 + sgn * above), stroke: t.lw-thin + c)
   line((x1, y1), (x2, y2), stroke: t.lw-thin + c)
-  line((x2, y2), (x2, y2 - above), stroke: t.lw-thin + c,
-    mark: (end: "straight", fill: c, scale: 0.55))
+  line((x2, y2), (x2, y2 + sgn * above), stroke: t.lw-thin + c)
   if label != none {
-    content(((x1 + x2) / 2, (y1 + y2) / 2 + 0.20), text(
-      size: if fs == none { t.fs-sm } else { fs }, fill: c,
-    )[#label])
+    content(((x1 + x2) / 2, (y1 + y2) / 2 + sgn * (above + label-gap)),
+      text(size: if fs == none { t.fs-sm } else { fs }, fill: c)[#label])
   }
+}
+
+/// 标量版括号：只要给两端的 x 和所在高度，比 brace() 少掉「点 vs 圆心」的坑。
+#let bracket(x1, x2, y, above: 0.22, label: none, fs: none, color: none,
+             dir: "up", t: theme) = {
+  brace((x1, y), (x2, y), above: above, label: label, fs: fs, color: color,
+    dir: dir, t: t)
 }
 
 /// 旋转变换弧线（AVL/Splay 旋转示意）
@@ -238,7 +333,7 @@
     pts.push((center.at(0) + radius * calc.cos(a),
               center.at(1) + radius * calc.sin(a)))
   }
-  line(..pts, stroke: w + c, mark: (end: "straight", fill: c, scale: 0.8))
+  line(..pts, stroke: w + c, mark: (end: "stealth", fill: c, scale: 1.1))
   if label != none {
     let lp = if label-pos == none {
       (center.at(0), center.at(1) + radius + 0.22)
@@ -251,7 +346,7 @@
 #let stage-arrow(from, to, label: none, weight: none, color: none, t: theme) = {
   let c = if color == none { t.line } else { color }
   let w = if weight == none { t.lw * 2.2 } else { weight }
-  line(from, to, stroke: w + c, mark: (end: "straight", fill: c, scale: 0.9))
+  line(from, to, stroke: w + c, mark: (end: "stealth", fill: c, scale: 1.2))
   if label != none {
     tag(((from.at(0) + to.at(0)) / 2, (from.at(1) + to.at(1)) / 2 + 0.30),
       label, weight: "medium", t: t)

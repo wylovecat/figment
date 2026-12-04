@@ -10,6 +10,8 @@
 
 #set page(width: 16cm, height: 24cm, margin: 0.8cm)
 #set text(size: 8.5pt)
+// 默认字体没有汉字，断言表的说明会全变方块；显式给出中西文字族
+#set text(font: ("Libertinus Serif", "Noto Serif CJK SC"))
 
 // 浮点用容差比较：seg-dir 的长度实为 0.99999…，直接 == 1.0 会误判
 #let near(a, b, eps: 1e-9) = calc.abs(a - b) < eps
@@ -42,6 +44,12 @@
 
   ("lowbit(12)", lowbit(12), 4),
   ("lowbit(1)", lowbit(1), 1),
+  // 0 号下标：早期版本会走进 calc.rem(0,2)==0 的死循环并爆栈
+  ("lowbit(0) 不爆栈", lowbit(0), 0),
+  ("as-indices 单值", as-indices(3), (3,)),
+  ("as-indices 区间", as-indices(range(2, 5)), (2, 3, 4)),
+  ("as-indices 混合", as-indices((1, range(3, 5))), (1, 3, 4)),
+  ("as-indices none", as-indices(none), ()),
   ("lowbit-level(8)", lowbit-level(8), 4),
   ("depth-of(7)", depth-of(7), 2),
   ("pair-key 生成字符串键", pair-key("a","b"), "a→b"),

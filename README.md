@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.5.3": canvas
-#import "@preview/figment:0.2.0": *
+#import "@preview/figment:0.3.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/figment:0.2.0": *
+#import "@local/figment:0.3.0": *
 ```
 
 ### From the preview namespace
@@ -46,7 +46,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/figment:0.2.0": *
+#import "@preview/figment:0.3.0": *
 ```
 
 ## Preview
@@ -105,7 +105,7 @@ makes such annotation impossible.
 ### theme — colors and sizes
 
 ```typst
-theme.line / .node / .fill / .fill2 / .accent / .gray / .text
+theme.line / .node / .fill / .fill2 / .accent / .gray / .rule / .faint / .text
 theme.visited / .current / .answer        // 语义色
 theme.lw / .lw-thin / .r / .fs / .fs-sm   // 尺寸
 theme.cw / .ch / .dx / .dy                // 默认格宽高、层间距
@@ -117,9 +117,9 @@ For print books use `print-theme` (black/grey, 6.2 pt figure type).
 ### tree — layout and render trees
 
 ```typst
-binary-pos(n, dx:, dy:, cx:)        // 层序二叉堆布局 → ("1": (x,y), …)
+binary-pos(n, dx:, dy:, cx:, cy:)   // 层序二叉堆布局 → ("1": (x,y), …)
 binary-edges(n)                     // 完全二叉树的父子边
-tree-pos(children, root:, dx:, dy:) // 通用树布局 → (pos: …, depth: …)
+tree-pos(children, root:, dx:, dy:, cy:) // 通用树布局 → (pos: …, depth: …)
 tree-edges(children)                // 展开全部父子边
 
 draw-tree(pos, edges, labels:, fills:, badges:, edge-labels:, badge-dir:)
@@ -132,13 +132,15 @@ draw-heap(values, highlight:, labels:, dx:, dy:, r:, fs:)   // 层序二叉堆
 ### graph — graphs
 
 ```typst
-circle-pos(n, r:, start:)      // 环形布局
-grid-pos(cols, rows, dx:, dy:) // 网格布局
-layered-pos(layers, dx:, dy:)  // 分层布局
+circle-pos(n, r:, start:, base:)  // 环形布局（base: 1 → 键 "1".."n"）
+grid-pos(cols, rows, dx:, dy:, origin: "sw") // 网格布局；sw = 第 0 行在下
+layered-pos(layers, dx:, dy:, cy:)  // 分层布局
 
-draw-graph(pos, edges, directed:, labels:, fills:, edge-class:, weights:, dashed-edges:)
+draw-graph(pos, edges, directed:, labels:, fills:, edge-class:, weights:,
+           dashed-edges:, edge-styles:, label-off:)
 draw-vertices(pos, labels:, fills:)
 draw-arc(pos, a, b, r-a:, r-b:)  // 从结点边缘出发，箭头不扎进圆里
+draw-path(pos, ("1","3","4"), color:, width:, arrow-end:)  // 高亮一条结点路径
 ```
 
 `edge-class` classifies DFS edges: `"T"` tree / `"B"` back / `"F"` forward / `"C"` cross. It colours and labels them automatically:
@@ -167,7 +169,7 @@ draw-deque-stack(pos, n, left-used:, right-used:)          // 双端栈
 ### table — 2-D grids (DP tables, boards)
 
 ```typst
-grid-cells(rows, cols, x:, y:, cw:, ch:)
+grid-cells(rows, cols, x:, y:, cw:, ch:)   // 可直传 draw-grid()
 draw-grid(pos, rows, highlight:, header:, marks:)
 draw-neighborhood(pos, dirs, s:)   // 四/八邻域
 draw-board-row(pos, states, highlight:)  // 棋盘行状态
@@ -225,6 +227,9 @@ draw-points(pts, labels:)
 ### book — textbook figures
 
 ```typst
+panel(pos, w, h, title:, fill:, radius:, title-dy:)   // 带题头的圆角面板
+panel-inner(pos, w, h, pad:, title-h:)   // 纯函数：题头以下的内容区
+box-node(center, w, h, label:, r:, fill:)   // 盒心 + 宽高的方框
 cylinder(pos, w, h, label, size:, ry:)        // 文件/数据库柱
 process-box(pos, w, h, label, size:)          // 流程框
 arc-arrow(a, b, rise:)                        // 数组格之间的弧形箭头
@@ -249,17 +254,23 @@ scale coordinates: a canvas designed in centimetres stays at that size, so the
 ### prim — low-level primitives
 
 ```typst
-node(pos, label, r:, fill:)   cell(pos, w, h, label:, fill:)
+node(pos, label, r:, fill:, stroke-color:, font:)   cell(pos, w, h, label:, fill:)
 cell-mid(pos, w, h, dir)      // 格子四边中点；dir 接受 "n"/"s"/"e"/"w" 与 "u"/"d"/"l"/"r"
-ellipse(center, rx, ry)       // CeTZ 没有 ellipse，这里补上（四段 bezier）
-arrow(a, b)   edge(a, b)   poly(..pts)   ortho-link(a, b)
+draw-ellipse(center, rx, ry, fill:)   // CeTZ 没有 ellipse，这里补上（四段 bezier）
+arrow(a, b, scale:)   edge(a, b)   poly(..pts, scale:)   ortho-link(a, b)
+label(pos, body, fs:, fill:, anchor:, font:)   // 纯文字，无底板
 tag(pos, body, anchor:, fill:, color:, stroke:)
-badge(pos, body, dir:)   edge-label(a, b, body, off:)
+badge(pos, body, dir:)   edge-label(a, b, body, off:, k:)   // k = 沿左法线让开的距离
 subtree(pos, label, dashed:)   brace(a, b, label:)
 rotate-arc(center, radius:, from:, to:, label:)   stage-arrow(from, to, label:)
+cross(p, size:, weight:)   // 叉号：删掉的边 / 不可行
+halo(p, r:, gap:, color:)  // 结点外的第二道圈
+marker(p, shape:, size:, fill:)  // 实心/空心 圆、方块、菱形
+point(p, r:, color:)  // 实心小点（原 dot：与数学里的 dot 符号同名，0.3.0 改名）
 ```
 
-**`tag()`: `fill` is a plate, not a text colour.** To put a label on top of a line,
+**`tag()`: `fill` is a plate, not a text colour.** `plate:` is an alias for it;
+prefer `plate: white` when reading the call aloud. To put a label on top of a line,
 write `tag(p, [c=10], fill: white)` — the plate hides the line while the text keeps the
 body colour. Use `color:` for the text. Before 0.1.0 `fill` *was* the text colour, so
 `tag(fill: white)` produced white-on-white and the line still ran through the label.
@@ -278,6 +289,10 @@ as-indices(hl)  mapper(domain, span)  ints(from, to)  accumulate(...)
 pair-key(a, b)  nkey(k)
 
 lerp(a, b, t)              // 线段上参数 t 处的点
+along(p, ang, len)         // 沿方向走一段
+chain-pos(start, steps)    // 按边权成比例摆一串点
+translate(pos, dx:, dy:)   // 整体平移（字典或点数组）
+edge-get(table, a, b)      // 无向查表（pair-key 是单向的）
 seg-len(a, b)  seg-dir(a, b)   // 长度、单位方向
 at-perp(a, b, k, t: 0.5)   // 边上一点沿左法线偏移 k —— 给弧标权重
 trim(a, b, r:)             // 两端各缩进 r，结点连边不压圆
@@ -316,7 +331,45 @@ bound function referenced recursively (not allowed in Typst), and `pop()` whose 
 value leaked into the outer expression. All three surfaced only when the assertion
 sheet first called it.
 
+## A canvas grows to hold whatever you draw
+
+`#canvas({...})` sizes itself to the union of its elements — a background
+`rect` sets the *minimum* size, not a clip. One label anchored `center` with its
+left half outside the figure silently shifts the whole drawing right and crops
+the left edge, because the bounding box grew to the left of the intended origin.
+Keep labels inside, or pass `anchor: "west"` on left-edge annotations.
+
+`theme.with-theme(base, patch)` is plain dictionary addition: a misspelled key
+(`fs-sm` written as `fssm`) is accepted and ignored. Check the rendered figure,
+not the source.
+
+`dict.map(f)` passes **values only** — `pos.map((k, v) => …)` fails with
+`missing argument: v`; write `pos.map(v => …)` or loop over `pos.pairs()`.
+
+## CeTZ canvas scope shadows a few builtins
+
+Inside `#canvas({...})` the body is evaluated in CeTZ's scope, which defines its
+own `line` / `rect` / `circle` / `content` **and** — less obviously — `range`.
+CeTZ's `range` takes `(a, b)` and returns an array, so:
+
+- `range(0, 6, step: 2)` fails with `unexpected argument`; write
+  `std.range(0, 6, step: 2)`.
+- `range(3, 5)` is an **array**, not a range object: `.start` / `.end` do not
+  exist, and `type(x) == range` is already false on Typst ≥ 0.13 anyway.
+
+figment's own pure functions accept both shapes (`as-indices` flattens integer
+arrays), but hand-written figure code inside a canvas should prefer `std.range`
+or plain arrays when the distinction matters.
+
 ## Known limitations
+
+- No label placement/collision avoidance. `badge` and `edge-label` place text at
+  a requested direction and nothing checks whether that lands on a line, another
+  label or a node edge. Figures with many annotations still need a human pass.
+- No axis/timeline primitive. DFS-order bands, prefix sums and number lines are
+  drawn with a raw `line` plus manual ticks (three callers in the source book).
+- `pair-key` is directional. `draw-graph` / `draw-tree` now fall back to the
+  reversed key (`edge-get`), but hand-written dict lookups still are not.
 
 - Requires the `draw` namespace of CeTZ 0.5.3; upgrading CeTZ needs a regression pass.
 - Layout covers common shapes only (binary-heap level order, generic tree, circular /

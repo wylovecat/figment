@@ -38,17 +38,30 @@
 /// value-fs: 格内字号
 #let draw-grid(pos, rows, cw: none, ch: none, highlight: (),
                header: false, header-fill: none, hl-fill: none,
-               marks: (:), stroke: none, fill: white,
+               marks: (:), stroke: none, fill: white, widths: none,
                value-fs: none, t: theme) = {
+  // pos 既接受 (x, y)，也接受 grid-cells() 的返回值 —— 名字对称的两个函数
+  // 早期接不上，直接把字典喂进来会在 pos.at(0) 上炸出「expected string」。
+  let origin = if type(pos) == dictionary {
+    if type(cw) == none and "w" in pos { cw = pos.w }
+    if type(ch) == none and "h" in pos { ch = pos.h }
+    pos.cells.at("0,0")
+  } else { pos }
   let w = if cw == none { t.cw } else { cw }
   let h = if ch == none { t.ch } else { ch }
+  // widths 给的是各列宽度；不给就按 cw 等宽。列宽不等时（权重表、频率表）
+  // 只能手写 rect 的历史到此为止。
+  let col-x = (c) => if widths == none { c * w } else { widths.slice(0, c).sum() }
   let sw = if stroke == none { t.lw } else { stroke }
   let fsz = if value-fs == none { t.fs } else { value-fs }
   let hf = if header-fill == none { t.fill2 } else { header-fill }
   let hlf = if hl-fill == none { t.fill } else { hl-fill }
 
   let nrows = rows.len()
-  let ncols = if nrows > 0 { calc.max(..rows.map(r => r.len())) } else { 0 }
+  // 行里可能直接放内容块（表头写成 table.header 那样的单元格），
+  // 这时没有 .len()，按 1 列算，不让整个函数炸掉
+  let width-of(r) = if type(r) == array { r.len() } else { 1 }
+  let ncols = if nrows > 0 { calc.max(..rows.map(width-of)) } else { 0 }
 
   // 归一化高亮坐标为字符串键
   let hlkeys = ()
@@ -60,20 +73,21 @@
   for (r, row) in rows.enumerate() {
     for c in range(ncols) {
       let k = str(r) + "," + str(c)
-      let x = pos.at(0) + c * w
-      let y = pos.at(1) + (nrows - 1 - r) * h
+      let x = origin.at(0) + col-x(c)
+      let y = origin.at(1) + (nrows - 1 - r) * h
       let f = if k in hlkeys { hlf }
         else if header and r == 0 { hf }
         else { fill }
-      rect((x, y), (rel: (w, h)), fill: f, stroke: sw + t.node)
-      let v = if c < row.len() { row.at(c) } else { none }
+      let cw-actual = if widths == none { w } else { widths.at(c) }
+      rect((x, y), (rel: (cw-actual, h)), fill: f, stroke: sw + t.node)
+      let v = if type(row) == array and c < row.len() { row.at(c) } else { none }
       if v != none {
-        content((x + w / 2, y + h / 2),
+        content((x + cw-actual / 2, y + h / 2),
           text(size: fsz, fill: t.text,
             weight: if header and r == 0 { "bold" } else { "regular" })[#v])
       }
       if k in marks {
-        content((x + w / 2, y + h / 2), text(size: fsz, fill: t.accent)[#marks.at(k)])
+        content((x + cw-actual / 2, y + h / 2), text(size: fsz, fill: t.accent)[#marks.at(k)])
       }
     }
   }

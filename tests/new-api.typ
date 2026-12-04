@@ -1,6 +1,7 @@
 #import "../lib.typ": *
 #set page(width: 18cm, height: 24cm, margin: 0.8cm)
 #set text(size: 9pt)
+#set text(font: ("Libertinus Serif", "Noto Serif CJK SC"))
 #show raw: set text(hyphenate: false)
 
 #canvas({
@@ -24,4 +25,22 @@
 
 #natural-figure(50mm, {
   cylinder((0.0, 0.0), 1.5, 0.7, [natural])
+})
+
+// ---- 0.3.0 新增：面板 / 纯文字 / 叉号 / 路径 / 填充椭圆 / 边样式 ----
+#canvas({
+  panel((0.0, 0.0), 5.6, 3.6, title: [带题头的面板])
+  label((0.3, 0.5), [label 无底板文字], fs: 7pt, fill: theme.gray, anchor: "west")
+  let pos = circle-pos(4, r: 1.0, cx: 2.0, cy: 2.1, base: 1)
+  draw-graph(pos, (("1","2"),("2","3"),("3","4"),("4","1"),("2","4")),
+    edge-styles: (pair-key("2","4"): (paint: theme.accent, thickness: 1.4pt)))
+  draw-path(pos, ("1", "3"), color: theme.answer, width: 2pt)
+  for (k, p) in pos { node(p, k, r: 0.22) }
+  cross((4.6, 2.4), size: 0.12)
+  tag(at-perp(pos.at("1"), pos.at("2"), 0.24), [w], fill: white)
+})
+#canvas({
+  draw-ellipse((1.6, 1.4), 1.4, 0.9, fill: theme.fill2, dashed: true)
+  draw-ellipse((4.2, 1.4), 1.4, 0.9, dashed: true)
+  edge-label((0.2, 0.2), (3.4, 2.6), [k=0.3], k: 0.3, fs: 7pt)
 })

@@ -3,7 +3,7 @@
 // 在包目录内编译：
 //   typst compile --root . examples/showcase.typ "/tmp/show-{p}.png"
 // 在引用本包的项目里：
-//   #import "@preview/figment:0.2.0": *
+//   #import "@preview/figment:0.3.0": *
 #import "../lib.typ": *
 
 #set page(width: 17cm, height: 24cm, margin: 0.7cm)
@@ -170,3 +170,21 @@
   draw-heap((12, 20, 15, 29, 23, 17, 22), highlight: (3,))
 })
 #cap[13 · `draw-heap` 直接吃层序值数组；`natural-figure` 固定 1 单位 = 1cm，不缩放字号。]
+
+// ---------- 14. 面板 + 纯文字 + 叉号 + 路径高亮 ----------
+#canvas({
+  panel((0.0, 0.0), 5.8, 3.7, title: [带题头的面板])
+  label((0.3, 0.45), [label：不压线的纯文字], fs: 7pt, fill: theme.gray, anchor: "west")
+  let pos = circle-pos(4, r: 0.92, cx: 3.3, cy: 1.75, base: 1)
+  draw-graph(pos, (("1","2"),("2","3"),("3","4"),("4","1"),("2","4")),
+    edge-styles: (pair-key("2","4"): (paint: theme.gray, dash: "dashed")))
+  draw-path(pos, ("1", "3"), color: theme.accent, width: 1.6pt)
+  for (k, p) in pos { node(p, k, r: 0.22) }
+  cross((5.05, 2.05), size: 0.11)
+})
+#canvas({
+  draw-ellipse((1.5, 1.1), 1.25, 0.75, fill: theme.fill2, dashed: true)
+  draw-ellipse((3.9, 1.1), 1.25, 0.75)
+  edge-label((0.3, 0.25), (2.6, 2.0), [k=0.28], k: 0.28, fs: 7pt)
+})
+#cap[14 · `panel` 一张图 2–4 块是技术书常态；`draw-path` 一次高亮整条结点序列，`cross` 标被删的边。]

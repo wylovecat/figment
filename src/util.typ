@@ -5,8 +5,11 @@
 // ============================================================
 
 // ---------- 区间 / 编号 ----------
-/// 树状数组的 lowbit
+/// 树状数组的 lowbit。
+/// i ≤ 0 时返回 0：0 会让 while 循环永远除不尽（calc.rem(0,2) == 0），
+/// 早期版本传 0 直接爆栈，而「0 号下标」在题面里并不罕见。
 #let lowbit(i) = {
+  if i <= 0 { return 0 }
   let k = 1
   let v = i
   while calc.rem(v, 2) == 0 { v = calc.quo(v, 2); k = k * 2 }
@@ -60,13 +63,19 @@
 /// 归一化高亮参数：支持单个整数、数组、range
 /// 统一返回数组，供 `i in hl` 判断
 #let as-indices(hl) = {
+  // 注意：Typst 0.13 起 range() 直接返回数组，type(h) == range 已经是死分支；
+  // 但老版本还在用真 range，两个分支都留着，能兼容 0.12 起的编译器。
   if hl == none { () }
   else if type(hl) == int { (hl,) }
-  else if type(hl) == range { range(hl.start, hl.end).map(i => i) }
+  else if type(hl) == range { hl.map(i => i) }
   else if type(hl) == array {
     let out = ()
     for h in hl {
-      if type(h) == range { out += range(h.start, h.end).map(i => i) }
+      if type(h) == int { out.push(h) }
+      else if type(h) == range { out += h.map(i => i) }
+      // 混写 (1, range(3,5)) 时 range 已是数组：只摊开「全整数」的数组，
+      // 这样既不会把 (行, 列) 那种坐标对摊平，也能让混写生效
+      else if type(h) == array and h.all(i => type(i) == int) { out += h }
       else { out.push(h) }
     }
     out
@@ -90,6 +99,22 @@
 
 /// 单键（结点名统一转字符串）
 #let nkey(k) = str(k)
+
+/// 无向查表：先按 (a,b)，再按 (b,a) 回退。
+/// pair-key 是有方向的，边写成 (2,1) 而标注表里键是 "1→2" 时，
+/// draw-graph / draw-tree 会静默丢掉标注——这个回退就是补那个坑。
+/// 也接受数组（dashed-edges 那种 ((a,b), …) 列表）。
+#let edge-get(table, a, b, default: none) = {
+  let k1 = pair-key(a, b)
+  let k2 = pair-key(b, a)
+  if type(table) == dictionary {
+    if k1 in table { table.at(k1) }
+    else if k2 in table { table.at(k2) }
+    else { default }
+  } else if type(table) == array {
+    if (a, b) in table or (b, a) in table { true } else { default }
+  } else { default }
+}
 
 // ---------- 序列生成 ----------
 /// range(start, stop+1) 的显式数组版（Typst 的 range 不含末端，容易搞错）
@@ -139,4 +164,58 @@
     (a.at(0) + ux * la, a.at(1) + uy * la),
     (b.at(0) - ux * lb, b.at(1) - uy * lb),
   )
+}
+
+// ---------- 几何摆放（纯函数） ----------
+/// 沿方向 ang 走 len 得到的点
+#let along(p, ang, len) = (
+  p.at(0) + len * calc.cos(ang),
+  p.at(1) + len * calc.sin(ang),
+)
+
+/// 按「长度 = 权」摆一串点。steps = (("A", 0), ("B", 20), ("C", 15), …)：
+/// 每一项是 (键, 从上一点走到它的距离[, 方向])。第一个点的距离就是起点偏移（通常 0），
+/// 之后每个数就是一条边的**权**，于是边长自动成比例，不必手写前缀和。
+/// 方向缺省用 ang（同一方向排下去），给了就按绝对角度拐弯。
+/// 树网、前缀和、时间轴这类「长度有语义」的图靠它一次排完。
+#let chain-pos(start, steps, ang: 0deg) = {
+  let pos = (:)
+  let p = start
+  for st in steps {
+    let k = st.at(0)
+    let len = if st.len() > 1 { st.at(1) } else { 0.0 }
+    let a = if st.len() > 2 { st.at(2) } else { ang }
+    p = along(p, a, len)
+    pos.insert(str(k), p)
+  }
+  pos
+}
+
+/// 整体平移：接受「键 → 点」的字典，也接受点数组。
+/// 布局函数只给 cx（现在也给了 cy），但把一棵树塞进面板里仍常要整体挪，
+/// 以前每个人都在调用点重写一遍字典遍历。
+#let translate(shape, dx: 0.0, dy: 0.0) = {
+  if type(shape) == dictionary {
+    let out = (:)
+    for (k, p) in shape {
+      out.insert(k, (p.at(0) + dx, p.at(1) + dy))
+    }
+    out
+  } else if type(shape) == array {
+    shape.map(p => (p.at(0) + dx, p.at(1) + dy))
+  } else {
+    (shape.at(0) + dx, shape.at(1) + dy)
+  }
+}
+
+/// 把一组点（字典或点数组）整体挪到以 (cx, cy) 为中心，保持相对位置。
+/// 布局函数各自从 (0,0) 起排，塞进面板居中时每个人都得算一遍包围盒。
+#let center-pos(shape, cx: 0.0, cy: 0.0) = {
+  let pts = if type(shape) == dictionary { shape.values() } else { shape }
+  if pts.len() == 0 { return shape }
+  let xs = pts.map(p => p.at(0))
+  let ys = pts.map(p => p.at(1))
+  let mx = (calc.min(..xs) + calc.max(..xs)) / 2
+  let my = (calc.min(..ys) + calc.max(..ys)) / 2
+  translate(shape, dx: cx - mx, dy: cy - my)
 }

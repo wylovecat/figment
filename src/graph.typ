@@ -6,8 +6,8 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "util.typ": pair-key
-#import "prim.typ": node, edge, arrow, tag, dot, poly
+#import "util.typ": pair-key, trim, at-perp, edge-get
+#import "prim.typ": node, edge, arrow, tag, point, poly
 
 // ============================================================
 // 布局（纯函数）
@@ -15,7 +15,9 @@
 
 /// 环形布局：n 个顶点均匀分布在一个圆上。
 /// start 为第一个顶点的角度（90deg 即在正上方，顺时针排列）。
-#let circle-pos(n, r: 2.0, cx: 0.0, cy: 0.0, start: 90deg, clockwise: true) = {
+/// base 是首个顶点的编号（默认 0；题面用 1..n 时传 base: 1，键就是 "1".."n"）。
+#let circle-pos(n, r: 2.0, cx: 0.0, cy: 0.0, start: 90deg, clockwise: true,
+                base: 0) = {
   let pos = (:)
   for i in range(n) {
     let ang = if clockwise {
@@ -23,18 +25,24 @@
     } else {
       start + i * (360deg / n)
     }
-    pos.insert(str(i), (cx + r * calc.cos(ang), cy + r * calc.sin(ang)))
+    pos.insert(str(i + base), (cx + r * calc.cos(ang), cy + r * calc.sin(ang)))
   }
   pos
 }
 
 /// 网格布局：cols × rows，返回 ("r,c": (x,y))
-#let grid-pos(cols, rows, dx: 1.2, dy: 1.2, cx: 0.0, cy: 0.0) = {
+/// origin 决定第 0 行的位置："nw"（默认，第 0 行在上）或 "sw"（第 0 行在下）。
+/// 算法图里 (i, j) 的原点几乎总在左下角，默认从上往下排会让每个人
+/// 再写一遍 str(rows-1-r)；直接给 origin: "sw" 就不必翻。
+#let grid-pos(cols, rows, dx: 1.2, dy: 1.2, cx: 0.0, cy: 0.0,
+              origin: "nw") = {
   let pos = (:)
+  let flip = origin in ("sw", "se")
   for r in range(rows) {
     for c in range(cols) {
-      pos.insert(str(r) + "," + str(c),
-        (cx + (c - (cols - 1) / 2) * dx, cy + ((rows - 1) / 2 - r) * dy))
+      let y = if flip { cy + (r - (rows - 1) / 2) * dy }
+        else { cy + ((rows - 1) / 2 - r) * dy }
+      pos.insert(str(r) + "," + str(c), (cx + (c - (cols - 1) / 2) * dx, y))
     }
   }
   pos
@@ -42,11 +50,11 @@
 
 /// 分层布局：给定层列表，每层内结点均匀分布
 /// layers: (("A", "B"), ("C",), ("D", "E"))   →  ("A": (x,y), ...)
-#let layered-pos(layers, dx: 1.5, dy: 1.2, cx: 0.0) = {
+#let layered-pos(layers, dx: 1.5, dy: 1.2, cx: 0.0, cy: 0.0) = {
   let pos = (:)
   let n = layers.len()
   for (li, layer) in layers.enumerate() {
-    let y = ((n - 1) / 2 - li) * dy
+    let y = cy + ((n - 1) / 2 - li) * dy
     let m = layer.len()
     for (i, k) in layer.enumerate() {
       pos.insert(str(k), (cx + (i - (m - 1) / 2) * dx, y))
@@ -67,9 +75,13 @@
 /// edge-labels: pair-key(a,b) → 标注（用 (a,b) 三元组写法时自动带上）
 /// edge-class: pair-key(a,b) → "T"/"B"/"F"/"C"（DFS 边分类，自动上色并加字母）
 /// weights: pair-key(a,b) → 权值
+/// edge-styles: pair-key(a,b) → (paint:, thickness:, dash:) 单项覆盖，
+///              个别边要加粗/描灰时不必再手画一遍。
+/// label-off:   边标注离边的垂直距离（默认 0.20）。
 #let draw-graph(pos, edges, directed: false, labels: auto, fills: (:),
                 edge-labels: (:), edge-class: (:), weights: (:),
-                dashed-edges: (), r: none, fs: none, t: theme) = {
+                dashed-edges: (), edge-styles: (:), label-off: 0.20,
+                r: none, fs: none, t: theme) = {
   let class-color = (
     "T": t.line, "B": t.accent, "F": t.node, "C": t.gray,
   )
@@ -81,21 +93,29 @@
     let pa = pos.at(str(a))
     let pb = pos.at(str(b))
     let ck = pair-key(a, b)
-    let cls = edge-class.at(ck, default: none)
-    let col = if cls != none { class-color.at(cls, default: t.line) } else { t.line }
-    let is-dashed = (a, b) in dashed-edges
+    // 三个表都按无向查：边写成 (2,1) 时标注不会凭空消失
+    let cls = edge-get(edge-class, a, b)
+    let sty = edge-get(edge-styles, a, b, default: (:))
+    let col = if "paint" in sty { sty.paint }
+      else if cls != none { class-color.at(cls, default: t.line) }
+      else { t.line }
+    let lw = if "thickness" in sty { sty.thickness } else { none }
+    let is-dashed = if "dash" in sty { sty.dash != none }
+      else { edge-get(dashed-edges, a, b, default: false) }
 
     if directed {
-      arrow(pa, pb, dashed: is-dashed, color: col, t: t)
+      arrow(pa, pb, dashed: is-dashed, color: col, weight: lw, t: t)
     } else {
-      edge(pa, pb, dashed: is-dashed, color: col, t: t)
+      edge(pa, pb, dashed: is-dashed, color: col, weight: lw, t: t)
     }
 
     // 标注：优先 edge-labels，其次内联，其次 weights
     let lab = none
-    if ck in edge-labels { lab = edge-labels.at(ck) }
+    let lab-from-table = edge-get(edge-labels, a, b)
+    let w-from-table = edge-get(weights, a, b)
+    if lab-from-table != none { lab = lab-from-table }
     else if inline-lab != none { lab = inline-lab }
-    else if ck in weights { lab = weights.at(ck) }
+    else if w-from-table != none { lab = w-from-table }
 
     if lab != none or cls != none {
       let mx = (pa.at(0) + pb.at(0)) / 2
@@ -104,11 +124,12 @@
       let dxs = pb.at(0) - pa.at(0)
       let dys = pb.at(1) - pa.at(1)
       let len = calc.sqrt(dxs * dxs + dys * dys)
-      let nx = if len > 0.001 { -dys / len * 0.20 } else { 0.0 }
-      let ny = if len > 0.001 { dxs / len * 0.20 } else { 0.22 }
+      let nx = if len > 0.001 { -dys / len * label-off } else { 0.0 }
+      let ny = if len > 0.001 { dxs / len * label-off } else { label-off + 0.02 }
       if lab != none {
-        content((mx + nx, my + ny), text(size: if fs == none { t.fs } else { fs },
-          fill: t.text, weight: "medium")[#lab])
+        // 白底压线：短边上裸字必然被线穿过
+        tag((mx + nx, my + ny), lab, fs: fs, fill: white, plate: white,
+          font: t.font, t: t)
       }
       if cls != none {
         content((mx - nx * 1.6, my - ny * 1.6),
@@ -152,5 +173,31 @@
     content(((sa.at(0) + sb.at(0)) / 2 + off.at(0),
              (sa.at(1) + sb.at(1)) / 2 + off.at(1)),
       text(size: t.fs, fill: t.text, weight: "medium")[#label])
+  }
+}
+
+/// 一条路径：按结点序列依次连边，逐段两端缩进 r（不压圆）。
+/// 算法图里「高亮 1→3→4」「最短路上色」都是它；箭头只加在最后一段。
+/// path: ("1", "3", "4") 这类结点键序列；keys 会经 str() 归一，
+///       所以 pos 里是 "1" 还是 1 都能对上。
+#let draw-path(pos, path, color: none, width: none, dashed: false,
+               arrow-end: false, trim-r: none, t: theme) = {
+  let c = if color == none { t.line } else { color }
+  let w = if width == none { t.lw } else { width }
+  let rad = if trim-r == none { t.r } else { trim-r }
+  let n = path.len()
+  if n < 2 { return }
+  for i in range(n - 1) {
+    let a = pos.at(str(path.at(i)))
+    let b = pos.at(str(path.at(i + 1)))
+    let (p, q) = trim(a, b, r: rad)
+    let mark = if arrow-end and i == n - 2 {
+      (end: "stealth", fill: c, scale: 1.45)
+    } else { none }
+    if dashed {
+      line(p, q, stroke: (paint: c, thickness: w, dash: "dashed"), mark: mark)
+    } else {
+      line(p, q, stroke: w + c, mark: mark)
+    }
   }
 }

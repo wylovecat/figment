@@ -11,7 +11,7 @@
 #import draw: *
 #import "theme.typ": theme
 #import "util.typ": as-indices, seq-starts
-#import "prim.typ": cell, node, arrow, edge, tag, poly, ortho-link, dot
+#import "prim.typ": cell, node, arrow, edge, tag, poly, ortho-link, point
 
 // ============================================================
 // 纯算术（可返回值）

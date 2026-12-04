@@ -26,11 +26,13 @@
   pair-key, nkey,
   // 边的几何：取点、方向、法线偏移、两端缩进
   lerp, seg-len, seg-dir, at-perp, trim,
+  // 摆放与查表：沿方向走、按权成比例排点、整体平移、无向查表
+  along, chain-pos, translate, center-pos, edge-get,
 )
 
 // ---- 底层图元（调用 draw.*，不返回值）----
 #import "src/prim.typ": (
-  node, dot, cell,
+  node, point, cell, label, cross, marker, halo, bracket,
   arrow, edge, poly, ortho-link,
   cell-mid, draw-ellipse,
   tag, badge, edge-label,
@@ -68,7 +70,7 @@
 // ---- 图：布局（返回值）+ 渲染（不返回值）----
 #import "src/graph.typ": (
   circle-pos, grid-pos, layered-pos,
-  draw-graph, draw-vertices, draw-arc,
+  draw-graph, draw-vertices, draw-arc, draw-path,
 )
 
 // ---- 树：布局（返回值）+ 渲染（不返回值）----
@@ -79,7 +81,7 @@
 
 // ---- 技术书常用图元（文件柱、流程框、划分条、分式表、珍珠、自然尺寸）----
 #import "src/book.typ": (
-  cylinder, process-box, arc-arrow, partition-bar, fraction-table, bead,
+  panel, panel-inner, box-node, cylinder, process-box, arc-arrow, partition-bar, fraction-table, bead,
   natural-figure,
 )
 

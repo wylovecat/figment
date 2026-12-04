@@ -6,7 +6,7 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "prim.typ": dot, tag, poly, arrow
+#import "prim.typ": point, tag, poly, arrow
 
 // ============================================================
 // 计算（纯函数，可返回值）
@@ -193,7 +193,7 @@
   let c = if color == none { t.line } else { color }
   let fsz = if fs == none { t.fs * 1.05 } else { fs }
   for (i, p) in pts.enumerate() {
-    dot(p, r: r, color: c, t: t)
+    point(p, r: r, color: c, t: t)
     if labels != none {
       let lab = if type(labels) == array { labels.at(i) } else { labels }
       content((p.at(0) + off.at(0), p.at(1) + off.at(1)), anchor: "west",
