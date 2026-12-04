@@ -103,3 +103,81 @@
   rect(pos, (rel: (pw, ph)),
     stroke: (paint: c, thickness: t.lw-thin, dash: if dashed { "dashed" } else { none }))
 }
+
+// ============================================================
+// 状态格：同一张图连画 N 遍，每遍只有"边/格的状态"在变
+// ============================================================
+
+/// 阶段总表：把 N 个阶段的差异收进一张表，画的时候只传"当前阶段序号"。
+///
+/// 这是教科书过程图的真正骨架。`stages-h/v` 要求调用方写一个
+/// `render(i, offset)` 闭包，闭包里再按 i 去 `at(i)` 取状态——两份数据
+/// 分开写，改一处忘一处；而且闭包里的坐标是局部的，标注也得换算。
+/// 实际用起来，作者写的是"三行 table + 每格一个 canvas"，而不是 stages-h。
+///
+/// 本函数把这件事反过来：**先声明各阶段的状态，再由包负责排成表格**。
+///
+/// states: 每项是一个字典，键名自由，值由 draw-fn 解释。
+/// draw-fn(state, t) 负责画一格，返回 content（canvas / 任意 content 都行）。
+/// cap-fn / sub-fn(state, t) 生成该格下面两行小字，可省。
+///
+/// ```typst
+/// #state-strip(
+///   (
+///     (done: (),                 live: (("a","b"),("a","c")), cap: [$\(a\)$ 进 a]),
+///     (done: (("a","b"),),       live: (("a","c"),),           cap: [$\(b\)$ 弹出 a]),
+///   ),
+///   (s, t) => canvas({ ... }),
+///   cap-fn: (s, t) => s.cap,
+///   cols: 5,
+/// )
+/// ```
+///
+/// 整条必须落在一页里（`breakable: false`）：三行 table 一旦跨页，
+/// 会变成"上页只有图、下页只有标注"，读者对不上号。
+#let state-strip(states, draw-fn, cap-fn: none, sub-fn: none,
+                 cols: none, gutter: 2mm, row-gutter: 0.2mm,
+                 cap-fs: 6pt, t: theme) = {
+  let c = if cols == none { states.len() } else { cols }
+  let n = states.len()
+  let rows = calc.ceil(n / c)
+
+  // 单元格按行拼接。table 默认**按列**填格：直接把 9 个 cell 交给
+  // columns: 3 会排成 3 列竖着走，第二行的格子落到第三列的下面，
+  // 和它自己的 cap 完全错位。所以这里按行切片补齐，右端不足一行的
+  // 空位显式塞 []，保证每个 state 的图 / cap / sub 落在同一列。
+  let strip = (cells: (), caps: (), subs: ())
+  for r in range(rows) {
+    let lo = r * c
+    let hi = calc.min(lo + c, n)
+    for i in range(lo, hi) {
+      let s = states.at(i)
+      strip.cells.push(draw-fn(s, t))
+      strip.caps.push(if cap-fn == none {
+        []
+      } else {
+        let v = cap-fn(s, t)
+        // cap-fn 返回 content 时包一层 text 统一字号；返回 none 时留空
+        if v == none { [] } else { text(size: cap-fs, v) }
+      })
+      strip.subs.push(if sub-fn == none {
+        []
+      } else {
+        let v = sub-fn(s, t)
+        if v == none { [] } else { text(size: cap-fs, v) }
+      })
+    }
+    // 补齐本行右侧空位
+    for _ in range(c - (hi - lo)) {
+      strip.cells.push([])
+      if cap-fn != none { strip.caps.push([]) }
+      if sub-fn != none { strip.subs.push([]) }
+    }
+  }
+
+  block(breakable: false, table(
+    columns: c, stroke: none, align: center,
+    column-gutter: gutter, row-gutter: row-gutter,
+    ..strip.cells, ..strip.caps, ..strip.subs,
+  ))
+}

@@ -85,17 +85,19 @@
 
 // ---------- 连边 ----------
 /// 有向边（实心箭头）
-/// scale 是箭头相对线宽的放大倍数：书版小字号下 1.45 像黑三角，压到 1.1 就正常。
+/// scale 是箭头相对线宽的放大倍数；none = 取 theme.arrow-scale。
+/// 书版小字号（6-7pt）下 1.45 像压住圆环的黑三角，print-theme 把它降到 0.85。
 #let arrow(a, b, weight: none, dashed: false, mark: "stealth",
-           color: none, stroke: none, scale: 1.45, t: theme) = {
+           color: none, stroke: none, scale: none, t: theme) = {
   let w = if weight != none { weight } else if stroke != none { stroke } else { t.lw }
   let c = if color == none { t.line } else { color }
+  let sc = if scale != none { scale } else { t.arrow-scale }
   let st = if dashed {
     (paint: c, thickness: w, dash: "dashed")
   } else {
     w + c
   }
-  line(a, b, stroke: st, mark: (end: mark, fill: c, scale: scale))
+  line(a, b, stroke: st, mark: (end: mark, fill: c, scale: sc))
 }
 
 /// 无向边
@@ -114,15 +116,16 @@
 /// 箭头样式与 arrow() 保持一致（同为 stealth + 相同缩放），
 /// 早期写死的 "straight" + 0.9 会导致折线箭头明显小于直线箭头。
 #let poly(..points, weight: none, color: none, dashed: false,
-          arrow-end: false, stroke: none, mark: "stealth", scale: 1.45, t: theme) = {
+          arrow-end: false, stroke: none, mark: "stealth", scale: none, t: theme) = {
   let w = if weight != none { weight } else if stroke != none { stroke } else { t.lw }
   let c = if color == none { t.line } else { color }
+  let sc = if scale != none { scale } else { t.arrow-scale }
   let st = if dashed {
     (paint: c, thickness: w, dash: "dashed")
   } else {
     w + c
   }
-  let marks = if arrow-end { (end: mark, fill: c, scale: scale) } else { none }
+  let marks = if arrow-end { (end: mark, fill: c, scale: sc) } else { none }
   line(..points.pos(), stroke: st, mark: marks)
 }
 
@@ -333,7 +336,7 @@
     pts.push((center.at(0) + radius * calc.cos(a),
               center.at(1) + radius * calc.sin(a)))
   }
-  line(..pts, stroke: w + c, mark: (end: "stealth", fill: c, scale: 1.1))
+  line(..pts, stroke: w + c, mark: (end: "stealth", fill: c, scale: t.arrow-scale * 0.76))
   if label != none {
     let lp = if label-pos == none {
       (center.at(0), center.at(1) + radius + 0.22)
@@ -346,7 +349,7 @@
 #let stage-arrow(from, to, label: none, weight: none, color: none, t: theme) = {
   let c = if color == none { t.line } else { color }
   let w = if weight == none { t.lw * 2.2 } else { weight }
-  line(from, to, stroke: w + c, mark: (end: "stealth", fill: c, scale: 1.2))
+  line(from, to, stroke: w + c, mark: (end: "stealth", fill: c, scale: t.arrow-scale * 0.83))
   if label != none {
     tag(((from.at(0) + to.at(0)) / 2, (from.at(1) + to.at(1)) / 2 + 0.30),
       label, weight: "medium", t: t)

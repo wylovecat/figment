@@ -162,10 +162,11 @@
 
 /// 画层序二叉堆：values[0] 是根，按完全二叉树编号 1..n。
 /// highlight 为 1 基下标数组；labels: auto 时直接显示 values。
+/// cx/cy 与 binary-pos 一致：把整棵树平移到别处（一张图里画两棵树时必需）。
 #let draw-heap(values, highlight: (), labels: auto, dx: none, dy: none,
-               r: none, fs: none, t: theme) = {
+               cx: 0.0, cy: 0.0, r: none, fs: none, t: theme) = {
   let n = values.len()
-  let pos = binary-pos(n, dx: dx, dy: dy, t: t)
+  let pos = binary-pos(n, dx: dx, dy: dy, cx: cx, cy: cy, t: t)
   let labs = (:)
   for i in range(n) {
     let v = if labels == auto { values.at(i) } else { labels.at(i) }

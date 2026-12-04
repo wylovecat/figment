@@ -78,13 +78,20 @@
 /// edge-styles: pair-key(a,b) → (paint:, thickness:, dash:) 单项覆盖，
 ///              个别边要加粗/描灰时不必再手画一遍。
 /// label-off:   边标注离边的垂直距离（默认 0.20）。
+/// trim-r:      连边两端让出结点半径的距离。
+///              none = 自动用 r（与结点同半径）；0 = 不缩进（画到圆心）。
+///              结点半径大于主题默认值时（小图放大、书版大结点），
+///              必须显式给 r:，否则箭头头会压在圆上——见 CHANGELOG 0.4.0。
 #let draw-graph(pos, edges, directed: false, labels: auto, fills: (:),
                 edge-labels: (:), edge-class: (:), weights: (:),
                 dashed-edges: (), edge-styles: (:), label-off: 0.20,
-                r: none, fs: none, t: theme) = {
+                r: none, trim-r: none, fs: none, t: theme) = {
   let class-color = (
     "T": t.line, "B": t.accent, "F": t.node, "C": t.gray,
   )
+  // 结点半径：顶点实际画多大，连边就缩进多少
+  let rr = if r == none { t.r } else { r }
+  let gap = if trim-r == none { rr } else { trim-r }
 
   for e in edges {
     let a = e.at(0)
@@ -103,10 +110,21 @@
     let is-dashed = if "dash" in sty { sty.dash != none }
       else { edge-get(dashed-edges, a, b, default: false) }
 
-    if directed {
-      arrow(pa, pb, dashed: is-dashed, color: col, weight: lw, t: t)
+    // 连边两端各让出 gap，箭头不会扎进圆里、也不会压在圆环上。
+    // 两端重合（自环 / 零长边）时不缩进，否则会画出反向线段。
+    let dxg = pb.at(0) - pa.at(0)
+    let dyg = pb.at(1) - pa.at(1)
+    let leng = calc.sqrt(dxg * dxg + dyg * dyg)
+    let (sa, sb) = if leng > 2 * gap and gap > 0 {
+      trim(pa, pb, r: gap)
     } else {
-      edge(pa, pb, dashed: is-dashed, color: col, weight: lw, t: t)
+      (pa, pb)
+    }
+
+    if directed {
+      arrow(sa, sb, dashed: is-dashed, color: col, weight: lw, t: t)
+    } else {
+      edge(sa, sb, dashed: is-dashed, color: col, weight: lw, t: t)
     }
 
     // 标注：优先 edge-labels，其次内联，其次 weights
@@ -153,8 +171,12 @@
 }
 
 /// 从结点边缘出发的弧（避免箭头扎进圆里）
+/// dashed: 虚线连边——BFS/拓扑排序图用虚线表示「这条边已经走过了」，
+///         这是过程图最常见的表达；早期没有这个参数，调用方只能改用
+///         draw-graph(dashed-edges:)，但那又拿不到两端缩进。
 #let draw-arc(pos, a, b, r-a: 0.28, r-b: 0.28, directed: true, label: none,
-              off: (0.0, 0.0), color: none, t: theme) = {
+              off: (0.0, 0.0), color: none, dashed: false, weight: none,
+              t: theme) = {
   let pa = pos.at(str(a))
   let pb = pos.at(str(b))
   let dxs = pb.at(0) - pa.at(0)
@@ -165,9 +187,9 @@
   let sa = (pa.at(0) + ux * r-a, pa.at(1) + uy * r-a)
   let sb = (pb.at(0) - ux * r-b, pb.at(1) - uy * r-b)
   if directed {
-    arrow(sa, sb, color: color, t: t)
+    arrow(sa, sb, dashed: dashed, color: color, weight: weight, t: t)
   } else {
-    edge(sa, sb, color: color, t: t)
+    edge(sa, sb, dashed: dashed, color: color, weight: weight, t: t)
   }
   if label != none {
     content(((sa.at(0) + sb.at(0)) / 2 + off.at(0),
@@ -192,7 +214,7 @@
     let b = pos.at(str(path.at(i + 1)))
     let (p, q) = trim(a, b, r: rad)
     let mark = if arrow-end and i == n - 2 {
-      (end: "stealth", fill: c, scale: 1.45)
+      (end: "stealth", fill: c, scale: t.arrow-scale)
     } else { none }
     if dashed {
       line(p, q, stroke: (paint: c, thickness: w, dash: "dashed"), mark: mark)

@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.5.3": canvas
-#import "@preview/figment:0.3.0": *
+#import "@preview/figment:0.4.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/figment:0.3.0": *
+#import "@local/figment:0.4.0": *
 ```
 
 ### From the preview namespace
@@ -46,7 +46,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/figment:0.3.0": *
+#import "@preview/figment:0.4.0": *
 ```
 
 ## Preview
@@ -108,6 +108,7 @@ makes such annotation impossible.
 theme.line / .node / .fill / .fill2 / .accent / .gray / .rule / .faint / .text
 theme.visited / .current / .answer        // 语义色
 theme.lw / .lw-thin / .r / .fs / .fs-sm   // 尺寸
+theme.arrow-scale                          // 箭头头部倍数（print-theme 为 0.85）
 theme.cw / .ch / .dx / .dy                // 默认格宽高、层间距
 ```
 
@@ -124,7 +125,7 @@ tree-edges(children)                // 展开全部父子边
 
 draw-tree(pos, edges, labels:, fills:, badges:, edge-labels:, badge-dir:)
 draw-tree-numbered(pos, edges, numbered, values:)
-draw-heap(values, highlight:, labels:, dx:, dy:, r:, fs:)   // 层序二叉堆
+draw-heap(values, highlight:, labels:, dx:, dy:, cx:, cy:, r:, fs:)   // 层序二叉堆
 ```
 
 `children` looks like `("A": ("B", "C"), "B": ("D",), …)`. Leaves are laid out left to right; each parent is centred over its subtree span.
@@ -137,9 +138,9 @@ grid-pos(cols, rows, dx:, dy:, origin: "sw") // 网格布局；sw = 第 0 行在
 layered-pos(layers, dx:, dy:, cy:)  // 分层布局
 
 draw-graph(pos, edges, directed:, labels:, fills:, edge-class:, weights:,
-           dashed-edges:, edge-styles:, label-off:)
+           dashed-edges:, edge-styles:, label-off:, r:, trim-r:)
 draw-vertices(pos, labels:, fills:)
-draw-arc(pos, a, b, r-a:, r-b:)  // 从结点边缘出发，箭头不扎进圆里
+draw-arc(pos, a, b, r-a:, r-b:, dashed:, color:, weight:)  // 从结点边缘出发，箭头不扎进圆里
 draw-path(pos, ("1","3","4"), color:, width:, arrow-end:)  // 高亮一条结点路径
 ```
 
@@ -177,23 +178,44 @@ draw-board-row(pos, states, highlight:)  // 棋盘行状态
 
 Intended for DP tables, simplex tableau, neighbourhood diagrams and board-state rows.
 
-### process — multi-stage sequences
+### process — 过程图
 
 ```typst
-panel-offsets(n, pw, ph, gap:, cols:)
-
-stages-h(n, render, pw:, ph:, gap:, labels:)   // 横排 N 面板
-stages-v(n, render, pw:, ph:, gap:, labels:)   // 纵排 N 面板
+state-strip(states, draw-fn, cap-fn:, sub-fn:, cols:)   // 状态表 → 一格一阶段的横排图
+stages-h(n, render, pw:, ph:, gap:, labels:)
+stages-v(n, render, pw:, ph:, gap:, labels:)
+panel-offsets(n, pw, ph, gap:, cols:)   // 纯函数：各面板左下角
 panel-frame(pos, pw, ph, dashed:)
 ```
 
-`render(i, (x, y))` is supplied by the caller and draws in local coordinates plus an offset, so each stage only changes its annotations:
+`state-strip` is the one to reach for first. A textbook process figure (BFS 的
+拓扑排序、Dinic 增广、Splay 旋转) is the same drawing repeated N times with only
+the *state* changing. Declare the states, write the drawing once:
 
 ```typst
-stages-h(4, (i, off) => {
-  // 同一套 V / E，只换 stages-flow.at(i) 的流量标注
-}, pw: 4.6, ph: 3.4)
+#let pos = ("a": (0.0, 1.1), "b": (1.3, 1.1), "c": (0.0, 0.0), "d": (1.3, 0.0))
+
+#state-strip(
+  (
+    (done: (),                  live: (("a","b"),("a","d")), cap: [(a) 进 a]),
+    (done: (("a","b"),),        live: (("a","d"),),           cap: [(b) 弹出 a]),
+  ),
+  (s, t) => canvas({
+    for (u, v) in s.done {
+      draw-arc(pos, u, v, r-a: t.r, r-b: t.r, dashed: true, color: t.gray, t: t)
+    }
+    for (u, v) in s.live { draw-arc(pos, u, v, r-a: t.r, r-b: t.r, t: t) }
+    draw-vertices(pos, t: t)
+  }),
+  cap-fn: (s, t) => s.cap,
+)
 ```
+
+The strip is `breakable: false`: when a three-row table splits across a page you
+get "figure on one page, the `Q={…}` labels on the next", which the reader cannot
+match up. `stages-h/v` remain for panels that genuinely differ in content — they
+take a `render(i, offset)` closure, which is the right shape when each panel is a
+different drawing rather than a different state of one drawing.
 
 ### plot — axes and curves
 

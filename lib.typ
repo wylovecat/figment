@@ -3,7 +3,7 @@
 // 包入口。汇总 re-export 各模块。
 //
 // 典型用法：
-//   #import "@local/figment:0.2.0": *
+//   #import "@local/figment:0.4.0": *
 //   #canvas({
 //     let pos = binary-pos(7)          // 纯函数：算坐标（可返回值）
 //     draw-tree(pos, edges)            // 绘图：不返回值
@@ -41,7 +41,7 @@
 
 // ---- 多阶段过程图 ----
 #import "src/process.typ": (
-  panel-offsets, stages-h, stages-v, panel-frame, panel-letters,
+  panel-offsets, stages-h, stages-v, panel-frame, panel-letters, state-strip,
 )
 
 // ---- 二维格子表 ----

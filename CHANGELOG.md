@@ -4,6 +4,50 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.4.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+Driven by re-drawing the graph chapter of a Chinese competitive-programming
+textbook whose scanned bitmaps were showing at 110–180 DPI in a vector body.
+Every fix below is a defect that made those figures visibly wrong, not a
+convenience.
+
+- **`draw-graph` now trims both ends of every edge by the node radius.** It used
+  to draw centre-to-centre, so the `stealth` arrow head of an incoming edge landed
+  *on* the circle's stroke and printed as a small black wedge straddling the ring.
+  This was the single most visible defect in the re-drawn figures. Pass `trim-r: 0`
+  to restore the old centre-to-centre behaviour; `trim-r` otherwise defaults to
+  `r` (the actual node radius you passed, not the theme default).
+- Added `draw-arc(dashed:)` (and `weight:`). BFS/topological-sort process figures
+  mark "this edge has already been consumed" with dashes. Without this parameter
+  the only way to dash an arc was `draw-graph(dashed-edges:)`, which cannot trim
+  its ends — the two features were mutually exclusive.
+- Added `theme.arrow-scale`, and made `arrow` / `poly` / `stage-arrow` /
+  `rotate-arc` / `draw-path` / `draw-heap` all read it instead of hardcoding
+  1.45 / 1.1 / 1.2 / 0.76×. At 6–7 pt figure type the 1.45 head prints as a solid
+  triangle wider than the line gap; `print-theme` now sets `arrow-scale: 0.85`.
+  An explicit `scale:` still wins.
+- Added `state-strip()` (in `process`). Declare the per-stage states as data and
+  write the drawing once; the package lays the stages out in a row. `stages-h/v`
+  ask for a `render(i, offset)` closure *and* a separate state array, so each
+  caller re-derived the same `at(i)` indexing and then converted local
+  coordinates for every annotation by hand. In practice authors were not using
+  `stages-h` at all — they wrote a three-row `table` themselves. `state-strip` is
+  that table, with the indexing done once.
+  The strip is `breakable: false` on purpose: a three-row table that splits
+  leaves the figure on one page and its `Q={…}` captions on the next.
+- Fixed `state-strip(cols:)` scrambling the layout when the stages wrap. Typst
+  fills a `table` **column by column**, so handing it N cells for `columns: c`
+  walks down each column instead of across each row: with 5 stages and
+  `cols: 3`, stages 3 and 4 landed under column 3 and the captions ran
+  `(0)(1)(2) / (3)(4)` in two separate rows, visually disconnected from their
+  cells. The strip now slices the stages row by row and pads the short last row.
+- Added `draw-heap(cx:, cy:)`. `binary-pos` has taken `cx`/`cy` since 0.3.0 but the
+  wrapper did not forward them, so a second heap in the same canvas could not be
+  placed without drawing it from a raw `binary-pos` + `draw-tree` pair.
+- Tests: `tests/api-040.typ` renders one example per fix above, including the
+  arrow-trim and the dashed arc at book type size.
+
 ## 0.3.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).

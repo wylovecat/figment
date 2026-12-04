@@ -1,0 +1,80 @@
+// 0.4.0 新增能力的编译验证 + 视觉检查页。
+// 重点不是"能编译"，而是"画出来对不对"，所以每一项都单独摆开。
+//
+// 运行：typst compile --root . tests/api-040.typ "/tmp/api040-{p}.png"
+#import "../lib.typ": *
+#set page(width: 17cm, height: 24cm, margin: 0.7cm)
+#set text(size: 9pt)
+#set text(font: ("Libertinus Serif", "Noto Serif CJK SC"))
+
+#let cap(body) = block(above: 0.2em, below: 1.2em,
+  text(size: 7.5pt, fill: theme.gray)[#body])
+
+// ---- 1. draw-graph 的两端缩进：箭头必须停在圆外 ----
+// 修复前箭头圆心到圆心画，stealth 头会压在圆的描边上。
+#canvas({
+  let pos = ("a": (0.0, 1.5), "b": (1.6, 1.5), "c": (0.0, 0.0), "d": (1.6, 0.0))
+  draw-graph(pos, (("a","b"),("a","d"),("b","d"),("c","d")),
+    directed: true, r: 0.24)
+})
+#cap[1 · `draw-graph` 现在把两端各缩进 `r`，箭头不压圆环；显式 `r:` 也参与缩进。]
+
+// ---- 2. draw-arc 的 dashed：过程图的虚线边 ----
+#canvas({
+  let pos = ("a": (0.0, 1.5), "b": (1.6, 1.5), "c": (0.0, 0.0), "d": (1.6, 0.0))
+  for (u, v) in (("a","b"),("a","d")) { draw-arc(pos, u, v, dashed: true, color: theme.gray) }
+  for (u, v) in (("b","d"),("c","d")) { draw-arc(pos, u, v) }
+  draw-vertices(pos)
+})
+#cap[2 · `draw-arc(dashed: true)`：BFS/拓扑排序里"这条边已经走过"。缺这个参数时只能退回 `draw-graph`，而它拿不到两端缩进。]
+
+// ---- 3. theme.arrow-scale：书版小字号下的箭头 ----
+#canvas({
+  let pos = ("a": (0.0, 1.0), "b": (0.0, 0.0))
+  draw.content((1.6, 0.5), text(size: 7pt)[print-theme（0.85）])
+  arrow((0.0, 0.8), (0.0, 0.2), t: print-theme)
+  node(pos.at("a"), [a], t: print-theme)
+  node(pos.at("b"), [b], t: print-theme)
+}, length: 1cm)
+#cap[3 · `print-theme.arrow-scale = 0.85`：6–7pt 正文里 1.45 的头是一个压住圆环的黑三角。]
+
+// ---- 4. state-strip：过程图的"状态表"写法 ----
+// 先声明各阶段状态，包负责排成表格；draw-fn 只画一格。
+#let pos4 = ("a": (0.0, 1.1), "b": (1.3, 1.1), "c": (0.0, 0.0), "d": (1.3, 0.0))
+#state-strip(
+  (
+    (done: (), live: (("a","b"),("a","d"),("b","d"),("c","d")), cap: [(a) 进 a]),
+    (done: (("a","b"),), live: (("a","d"),("b","d"),("c","d")), cap: [(b) 弹出 a]),
+    (done: (("a","b"),("a","d")), live: (("b","d"),("c","d")), cap: [(c) 弹出 b]),
+    (done: (("a","b"),("a","d"),("b","d")), live: (("c","d"),), cap: [(d) 弹出 d]),
+  ),
+  (s, t) => canvas({
+    for (u, v) in s.done {
+      draw-arc(pos4, u, v, r-a: 0.18, r-b: 0.18, dashed: true, color: t.gray, t: t)
+    }
+    for (u, v) in s.live { draw-arc(pos4, u, v, r-a: 0.18, r-b: 0.18, t: t) }
+    draw-vertices(pos4, t: t)
+  }),
+  cap-fn: (s, t) => s.cap,
+)
+#cap[4 · `state-strip(states, draw-fn)`：状态用表声明、图只写一次，且整条不跨页。]
+
+// ---- 5. draw-path / draw-heap 在 arrow-scale 改变后仍一致 ----
+#canvas({
+  let pos = circle-pos(4, r: 0.95, cx: 1.4, cy: 1.2, base: 1)
+  draw-graph(pos, (("1","2"),("2","3"),("3","4"),("4","1")))
+  draw-path(pos, ("1", "3"), arrow-end: true, color: theme.accent)
+  draw-heap((12, 20, 15, 29, 23), cx: 5.2, cy: 1.0, dx: 0.72, dy: 0.62)
+})
+#cap[5 · `draw-path(arrow-end:)` 与 `draw-heap` 的箭头跟随 `theme.arrow-scale`，不再各自写死 1.45/1.1。]
+
+// ---- 6. state-strip(cols:) 换行后，标注必须跟着自己的格子 ----
+// 曾经直接按列填 table，5 个状态按 3 列排时第二行的格子落到第三列下，
+// 标注串行到 (0)(1)(2) 那一行，视觉上完全对不上。
+#state-strip(
+  range(5).map(i => (n: i, cap: [第 #i 格])),
+  (s, t) => canvas({ cell((0.0, 0.0), 0.7, 0.5, label: [#s.n], t: t) }),
+  cap-fn: (s, t) => s.cap,
+  cols: 3,
+)
+#cap[6 · `state-strip(cols: 3)` 排成两行时，每个标注仍在自己的格子正下方。]
