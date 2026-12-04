@@ -4,6 +4,25 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.8.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the geometry chapter: three figures in a row got sliced by the page break,
+and one of them exposed a shadowing trap worth documenting.
+
+- Added `panel-row(cols, gutter:, row-gutter:, ..cells)`. `state-strip` locks
+  itself with `breakable: false`, but a hand-written `grid` of side-by-side
+  panels does not -- and two 55mm circles at the bottom of a 141mm page get cut
+  in half, leaving an arc on each page and the caption stranded above. Panels
+  are now a first-class thing you declare rather than a grid you assemble.
+- **Documented a shadowing trap**: `src/process.typ` imports `draw: *`, and CeTZ
+  exports its own `grid` and `align` with *different* signatures. Writing plain
+  `grid(...)` inside that module fails with `missing argument: to`, reported at
+  the grid call, which reads as if Typst's own `grid` were broken. Use
+  `std.grid` / `std.align` inside modules that do `import draw: *`. The README
+  previously warned about `line` / `rect` / `circle` / `content` / `range` only.
+- Tests: `tests/api-040.typ` gains a `panel-row` case.
+
 ## 0.7.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).

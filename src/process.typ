@@ -181,3 +181,38 @@
     ..strip.cells, ..strip.caps, ..strip.subs,
   ))
 }
+
+// ============================================================
+// 整幅不跨页
+// ============================================================
+
+/// 把一组并排的小图连同编号锁成一个整体，禁止跨页拆开。
+///
+/// `state-strip` 内部已经这么做了（三行 table 拆开就废），但**手写 `grid`
+/// 拼出来的并排图没有**：一本 141mm 正文里，两格 55mm 的圆并排放，
+/// 排版刚好落在页底，Typst 会把圆切成上下两半 —— 上半页只剩圆弧，
+/// 下半页只剩圆弧，中间那行题注还留在上一页。读者拿不到任何信息。
+///
+/// 用法与 `grid` 完全一致，只是外面套了 `breakable: false` 并按内容居中：
+///
+/// ```typst
+/// #figure(panel-row(2, gutter: 10mm,
+///   two-point-circle(), three-point-circle(),
+///   [两点定圆],          [三点定圆],
+/// ), caption: [...])
+/// ```
+///
+/// 注意：整块高度超过一页时 Typst 无处可放，会溢出而不是拆页。
+/// 那种情况应改用 `state-strip`（它同样不可拆，但格子数是固定的）。
+// ⚠️ 本模块头部 `#import draw: *` 把 CeTZ 的 `grid` 与 `align` 一并带进作用域，
+// 它们的参数表与 Typst 内置同名函数**不同**（缺 `to` 参数，语义也不一样）。
+// 所以这里必须写 `std.grid`；直接写 `grid(...)` 会报 `missing argument: to`，
+// 报错位置还指向 grid 本身，很难看出是被遮蔽了。
+#let panel-row(cols, gutter: 2mm, row-gutter: 0.2mm, ..cells) = block(
+  breakable: false,
+  std.grid(
+    columns: cols, column-gutter: gutter, row-gutter: row-gutter,
+    align: center,
+    ..cells.pos(),
+  ),
+)

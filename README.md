@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.5.3": canvas
-#import "@preview/figment:0.7.0": *
+#import "@preview/figment:0.8.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/figment:0.7.0": *
+#import "@local/figment:0.8.0": *
 ```
 
 ### From the preview namespace
@@ -46,7 +46,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/figment:0.7.0": *
+#import "@preview/figment:0.8.0": *
 ```
 
 ## Preview
@@ -182,6 +182,7 @@ Intended for DP tables, simplex tableau, neighbourhood diagrams and board-state 
 
 ```typst
 state-strip(states, draw-fn, cap-fn:, sub-fn:, cols:)   // 状态表 → 一格一阶段的横排图
+panel-row(cols, gutter:, ..cells)  // 并排小图，整幅不跨页
 stages-h(n, render, pw:, ph:, gap:, labels:)
 stages-v(n, render, pw:, ph:, gap:, labels:)
 panel-offsets(n, pw, ph, gap:, cols:)   // 纯函数：各面板左下角
@@ -378,6 +379,11 @@ CeTZ's `range` takes `(a, b)` and returns an array, so:
 
 - `range(0, 6, step: 2)` fails with `unexpected argument`; write
   `std.range(0, 6, step: 2)`.
+- **`grid` and `align` too.** CeTZ exports both, with different signatures.
+  Inside a module or function that did `#import draw: *`, `grid(...)` fails with
+  `missing argument: to` — an error that points at the `grid` call and reads as
+  if Typst itself were broken. Write `std.grid` / `std.align`. This bites
+  figment's own `src/process.typ`; it will bite yours.
 - `range(3, 5)` is an **array**, not a range object: `.start` / `.end` do not
   exist, and `type(x) == range` is already false on Typst ≥ 0.13 anyway.
 

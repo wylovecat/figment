@@ -116,3 +116,15 @@
   draw-vertices(pos, labels: ("s": $s$, "a": $a$))
 }, length: 1cm)
 #cap[9 · `edge-label-pair` 只给一个 `k`，两侧自动对称。]
+
+// ---- 10. panel-row()：并排小图整幅不跨页 ----
+// 手写 grid 拼的并排图，Typst 会在页底把它拆成两半：
+// 上半页只剩圆弧，下半页只剩圆弧，题注还留在上一页。
+#figure(
+  panel-row(2, gutter: 8mm,
+    canvas({ node((0.0, 0.0), [1]); node((1.2, 0.0), [2]); edge((0.18, 0.0), (1.02, 0.0)) }, length: 1cm),
+    canvas({ node((0.0, 0.0), [3]); node((1.2, 0.0), [4]); edge((0.18, 0.0), (1.02, 0.0)) }, length: 1cm),
+    text(size: 6pt)[(a) 左], text(size: 6pt)[(b) 右],
+  ),
+  caption: [10 · `panel-row` 与 `grid` 参数一致，但整块 breakable: false。],
+)
