@@ -90,3 +90,17 @@
   draw-vertices(pos, labels: ("c": $c$, "d": $d$))
 }, length: 1cm)
 #cap[7 · `draw-arc(bend:)` 把 c↔d 的两条重边拱成一上一下；`bend: 0` 仍是直线。]
+
+// ---- 8. strike()：边上打 ×（该边被否决）----
+// 图 10.25(d) 的 1-5 边、10.26(5) 的 1-5 边都是这种符号。
+// 位置与权重数字错开：× 在 32%，数字在 62%。
+#canvas({
+  let pos = ("1": (0.0, 1.5), "5": (1.2, 0.0), "2": (2.4, 1.5))
+  for (a, b, w) in (("1","5",6), ("2","5",5), ("1","2",3)) {
+    draw-arc(pos, a, b, r-a: 0.18, r-b: 0.18, directed: false)
+    edge-label(pos.at(a), pos.at(b), [#w], at-t: 0.62, fs: 6pt)
+  }
+  strike(pos.at("1"), pos.at("5"), at: 0.32)
+  draw-vertices(pos, labels: ("1": [1], "2": [2], "5": [5]))
+}, length: 1cm)
+#cap[8 · `strike(a, b, at:)` 在边上打 ×；配合 `edge-label(at-t:)` 与权重错开。]

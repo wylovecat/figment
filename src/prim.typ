@@ -8,7 +8,7 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "util.typ": at-perp
+#import "util.typ": at-perp, lerp
 
 // 把字族塞进 text() 的参数表：text(font: none) 不合法，只有真给了才带。
 // 中文图里这一条是硬需求——包内所有 text() 都不设 font 时，
@@ -249,6 +249,20 @@
   line((x + size, y - size), (x - size, y + size), stroke: w + c)
 }
 
+/// 在边上打一个 ×，表示「这条边被否决 / 不入选」。
+/// 最小生成树、Dijkstra、最大流的过程图都用它：某条候选边因为会成环、
+/// 或不通向未访问结点而被跳过。
+///
+/// 自己算位置很容易压住权重数字：边中点既是权重标注的默认位置，也是 × 的
+/// 自然位置，两者必然重叠。这里把 × 放在边上 t 处、权重放在 label-t 处，
+/// 权重还沿左法线让开 label-k，所以 × 与数字互不相压。
+///
+/// at 是边参数 [0,1] 上的位置；配合 edge-label(at-t:) 错开即可。
+#let strike(a, b, at: 0.32, size: 0.055, weight: none, color: none, t: theme) = {
+  let p = lerp(a, b, at)
+  cross(p, size: size, weight: weight, color: color, t: t)
+}
+
 /// 结点旁的小徽标（层序编号、访问次序）
 /// 结点旁的小徽标（层序编号、访问次序）。
 /// dir 支持 "n"/"s"/"e"/"w" 四正方向与 "ne"/"nw"/"se"/"sw" 四斜角。
@@ -269,14 +283,19 @@
 /// 边标注：给 k 时按「沿左法线让开 k」定位（k>0 在 a→b 左侧），
 /// 给 off 时按直角坐标偏移。两者同给时 k 优先。
 /// 这是画带权图最常用的一次定位：手算 dx/len 的那套三角推导见 util.at-perp。
+/// 边上的标注。两种定位方式，二选一：
+///   k:    沿左法线让开 k（推荐；at-t 决定落在边的哪一段）
+///   off:  相对边中点的直角偏移（早期写法，保留兼容）
+/// 注意 k 与 at-t 是**正交**的两件事：at-t 沿着边移动，k 垂直边移动。
+/// 只给 at-t 不给 k，标注仍贴在边线上，会被线穿过。
 #let edge-label(a, b, body, off: (0.0, 0.0), k: none, at-t: 0.5,
                 fs: none, fill: none, color: none, weight: "medium",
                 anchor: "center", font: none, t: theme) = {
   let p = if k != none {
     at-perp(a, b, k, t: at-t)
   } else {
-    ((a.at(0) + b.at(0)) / 2 + off.at(0),
-     (a.at(1) + b.at(1)) / 2 + off.at(1))
+    let m = lerp(a, b, at-t)
+    (m.at(0) + off.at(0), m.at(1) + off.at(1))
   }
   tag(p, body, anchor: anchor, fs: fs, fill: fill, color: color,
     weight: weight, font: font, t: t)

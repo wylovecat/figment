@@ -4,6 +4,24 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.6.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From redrawing the MST figures (prim / kruskal), where every panel marks one
+candidate edge as rejected and every panel has a weight on every edge.
+
+- Added `strike(a, b, at:)` -- the small × drawn *on* an edge to mean "this
+  candidate was rejected". Every MST / Dijkstra / max-flow diagram has it, and
+  hand-placing it goes wrong the same way every time: the edge midpoint is both
+  the natural place for the × and the default place for the weight label, so
+  they land on top of each other. `strike` takes an edge-parameter position and
+  pairs with `edge-label(at-t:)` so the two never collide.
+- Fixed `edge-label(at-t:)` being ignored when `k:` was absent. It fell back to
+  the midpoint plus `off`, so moving the label along the edge silently did
+  nothing unless you also passed a perpendicular offset. `at-t` now always
+  positions along the edge, `k` always offsets perpendicular to it, and the two
+  compose the way the parameter names promise.
+
 ## 0.5.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
