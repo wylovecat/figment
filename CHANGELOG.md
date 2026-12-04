@@ -4,6 +4,27 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.9.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the half-plane intersection figures: the package could clip a *line* to a
+convex polygon, but not clip a polygon by a half-plane -- which is the operation
+the algorithm actually performs on screen.
+
+- Added `clip-halfplane(poly, a, b, side:)` and `halfplane-intersect(planes)`.
+  Sutherland-Hodgman: keep the left side of the directed line a→b (or `side:
+  "right"`), returning the new vertex array (possibly empty). Feeding a CCW
+  polygon's own edges back through the clipper reproduces it exactly, which is
+  what the new assertion in `tests/api-040.typ` checks.
+  `clip-line-convex` remains for the opposite direction (line → inside polygon,
+  used by `hatch-segments`).
+- Documented a sign trap worth spelling out, because it cost a full debugging
+  round: for a CCW polygon the inward normal on edge a→b is **(-dy, dx)**, not
+  (dy, -dx). The wrong sign does not error -- it silently clips the region *out*
+  until the first non-degenerate intersection collapses to nothing, and the
+  visible symptom is vertices flying off to the canvas border.
+- Tests: `tests/api-040.typ` gains both an exact-reproduction assertion and a
+  single-half-plane direction assertion (left vs right).
 ## 0.8.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).

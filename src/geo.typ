@@ -118,6 +118,65 @@
   segs
 }
 
+/// 用一条有向直线裁凸多边形：保留 `side` 指的那一侧。
+///
+/// 这就是半平面交的**一步**。`clip-line-convex` 只能把一条线裁到已有凸多边形里，
+/// 反过来（用一个半平面切掉多边形的一块）它做不到——而那才是算法在图上做的事：
+/// 每加一个半平面，就把当前可行域切小一点。
+///
+/// 用法：
+///   a, b 是有向直线上的两点，左侧（逆时针，即 b-a 的左手法向）为保留侧；
+///   传 `side: "right"` 换成右侧。
+///   返回新的顶点数组（逆时针，可能为空 = 可行域被切没了）。
+///
+/// ```typst
+/// let poly = ((-4.0, -4.0), (4.0, -4.0), (4.0, 4.0), (-4.0, 4.0))
+/// let res = poly
+/// for (a, b) in planes { res = clip-halfplane(res, a, b) }
+/// ```
+#let clip-halfplane(poly-pts, a, b, side: "left") = {
+  let m = poly-pts.len()
+  if m == 0 { return () }
+  // 内法向：逆时针多边形的「左侧」应当用右法向 (-dy, dx)。
+  // 别被"左手/右手"绕晕：a→b 沿逆时针走时，区域在行进方向的**左手边**，
+  // 而左手边的法向是 (-dy, dx)。用 (dy, -dx) 会把区域切到外头，
+  // 表现为顶点飞到画框边上（实际踩过：第 3 条之后可行域归零）。
+  let dx = b.at(0) - a.at(0)
+  let dy = b.at(1) - a.at(1)
+  let nx = -dy
+  let ny = dx
+  let (nx, ny) = if side == "right" { (-nx, -ny) } else { (nx, ny) }
+  // 有向距离 > 0 表示在保留侧
+  let dist = p => nx * (p.at(0) - a.at(0)) + ny * (p.at(1) - a.at(1))
+  let out = ()
+  for i in range(m) {
+    let p0 = poly-pts.at(i)
+    let p1 = poly-pts.at(calc.rem(i + 1, m))
+    let d0 = dist(p0)
+    let d1 = dist(p1)
+    if d0 >= 0 { out.push(p0) }
+    // 跨越边界：插入交点
+    if (d0 >= 0) != (d1 >= 0) {
+      let t = d0 / (d0 - d1)
+      out.push((p0.at(0) + (p1.at(0) - p0.at(0)) * t,
+                p0.at(1) + (p1.at(1) - p0.at(1)) * t))
+    }
+  }
+  out
+}
+
+/// 一串半平面依次裁切，返回最终可行域。
+/// planes 每项是 (a, b) 或 (a, b, side)。
+#let halfplane-intersect(planes, start: ((-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0))) = {
+  let poly = start
+  for pl in planes {
+    let side = if pl.len() >= 3 { pl.at(2) } else { "left" }
+    poly = clip-halfplane(poly, pl.at(0), pl.at(1), side: side)
+    if poly.len() == 0 { return () }
+  }
+  poly
+}
+
 // ============================================================
 // 渲染（不返回值）
 // ============================================================

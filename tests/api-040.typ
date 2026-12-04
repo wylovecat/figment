@@ -128,3 +128,33 @@
   ),
   caption: [10 · `panel-row` 与 `grid` 参数一致，但整块 breakable: false。],
 )
+
+// ---- 11. clip-halfplane() / halfplane-intersect()：半平面交 ----
+// 输入是逆时针多边形，每条边的**左侧**为保留侧。
+// 校验：把五条边当半平面求交，应精确还原原顶点。
+#{
+  let V = ((0.55, -1.55), (2.85, -0.75), (3.55, 1.05), (1.75, 2.45), (-0.55, 1.55))
+  let planes = ()
+  for i in range(V.len()) {
+    planes.push((V.at(i), V.at(calc.rem(i + 1, V.len()))))
+  }
+  let frame = ((-3.0, -3.5), (6.0, -3.5), (6.0, 4.0), (-3.0, 4.0))
+  let got = halfplane-intersect(planes, start: frame)
+  assert(got.len() == 5, message: "期望 5 个顶点，得到 " + str(got.len()))
+  for g in got {
+    assert(V.any(v => calc.abs(v.at(0) - g.at(0)) < 1e-6
+                       and calc.abs(v.at(1) - g.at(1)) < 1e-6),
+      message: "顶点不匹配：" + repr(g))
+  }
+  // 单条半平面：方向向上 (0,-1)→(0,1)，**左手**边是 x<0，应保留西半。
+  let box = ((-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0))
+  let west = clip-halfplane(box, (0.0, -1.0), (0.0, 1.0))
+  assert(west.len() == 4)
+  for p in west { assert(p.at(0) <= 1e-9, message: "被切到了错误的一侧") }
+  // 反过来走 → 保留东半
+  let east = clip-halfplane(box, (0.0, 1.0), (0.0, -1.0))
+  for p in east { assert(p.at(0) >= -1e-9, message: "反向后应保留东半") }
+
+  canvas({ draw-polygon(got, fill: theme.fill2) }, length: 1cm)
+}
+#cap[11 · `halfplane-intersect` 逐条裁切；断言校验它精确还原输入多边形（含法向方向）。]
