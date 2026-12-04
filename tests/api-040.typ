@@ -219,3 +219,21 @@
   )
 }, length: 1cm)
 #cap[14 · `draw-interval-bars` 用数据画区间条；第 4 个字段为 true 时右端打 ×。]
+
+// ---- 15. draw-bezier-arc()：格子间的推导弧 ----
+// 递推式示意图：Min[i] 由 Min[i-1] 推出，弧从 i 格下方绕到 i+1 格。
+#canvas({
+  let x0 = 0.0
+  let cw = 0.34
+  let ch = 0.30
+  let vals = ("0", "1", "2", "3", "4")
+  for i in range(vals.len()) {
+    draw.rect((x0 + i * cw, 0.0), (x0 + (i + 1) * cw, ch),
+      fill: white, stroke: theme.line)
+    draw.content((x0 + (i + 0.5) * cw, ch / 2), text(size: 6pt)[#vals.at(i)])
+  }
+  // 短弧（相邻格）与长弧（跨 4 格）应当都能正确拱起
+  draw-bezier-arc(x0, cw, 0.0, 0, 1, drop: 0.22, t: theme)
+  draw-bezier-arc(x0, cw, 0.0, 0, 4, drop: 0.40, t: theme)
+}, length: 1cm)
+#cap[15 · `draw-bezier-arc` 画相邻格与跨格两种推导弧；弧高由 `drop` 控制。]

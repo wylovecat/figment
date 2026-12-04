@@ -4,6 +4,24 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.13.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From four consecutive states of the same coin-change DP table (7.1–7.3).
+
+- Added `draw-bezier-arc(left, cw, base, from-i, to-i, drop:)`. Recurrence
+  diagrams are mostly this: an arrow arching under the table from cell i to cell
+  j, saying "this entry was derived from that one". Adjacent cells and
+  four-cells-apart cells both occur in the same figure. Hand-drawn, the two
+  bezier control points and the arrow position had to be recomputed per figure
+  and per gap width.
+- The parameters carry no defaults and must be passed **positionally**: Typst
+  rejects `left:`, `cw:` etc. for parameters declared without default values,
+  and the error message suggests removing the name, which reads like a typo
+  rather than a language rule.
+- Also recorded: CeTZ has no `draw.path`. A single curve is `bezier(p0, p1, c1,
+  c2)`; there is no polyline-with-arrow shortcut.
+- tests/api-040.typ gains the short-arc / long-arc case.
 ## 0.12.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).

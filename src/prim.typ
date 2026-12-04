@@ -398,3 +398,27 @@
 // 一旦 `import *` 就会把内置的 content **类型值**遮蔽成函数
 // （`type(x) == content` 从此恒为 false）。调用请写 `draw.line(...)`，
 // 包已把 `draw` 一并导出。
+
+/// 两个格子之间的推导弧（从 a 格下方绕到 b 格）。
+///
+/// 递推式的示意图几乎都靠它：Min[i] 由 Min[i-1] 推出、f[i] 由 f[i-w] 推出……
+/// 画法是「向下拱一个半圆 + 末端箭头」，手写要算 bezier 的两个控制点，
+/// 而且弧高、箭头位置都随格宽变化 —— 每张图重算一遍。
+///
+/// `from-i` / `to-i` 是格子序号，`left` 是第一个格子的左边界，`cw` 格宽，
+/// `base` 是格子底边（弧从这里往下拱）。
+///
+/// ```typst
+/// #draw-bezier-arc(left: 1.0, cw: 0.34, base: 0.0, from-i: 0, to-i: 1)
+/// ```
+#let draw-bezier-arc(left, cw, base, from-i, to-i, drop: 0.30,
+                     stroke: none, t: theme) = {
+  let st = if stroke == none { t.lw + t.gray } else { stroke }
+  // 弧从起点格中心下方出来，落到终点格中心下方
+  let a = (left + (from-i + 0.5) * cw, base - 0.02)
+  let b = (left + (to-i + 0.5) * cw, base - 0.02)
+  // 控制点压在同一高度：弧度只由 drop 决定
+  let c1 = (a.at(0) + (b.at(0) - a.at(0)) * 0.12, base - drop)
+  let c2 = (a.at(0) + (b.at(0) - a.at(0)) * 0.88, base - drop)
+  bezier(a, b, c1, c2, stroke: st, mark: (end: "stealth", scale: 0.55))
+}
