@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.5.3": canvas
-#import "@preview/figment:0.17.0": *
+#import "@preview/figment:0.19.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/figment:0.17.0": *
+#import "@local/figment:0.19.0": *
 ```
 
 ### From the preview namespace
@@ -46,7 +46,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/figment:0.17.0": *
+#import "@preview/figment:0.19.0": *
 ```
 
 ## Preview
@@ -64,10 +64,17 @@ gh repo clone wylovecat/figment && cd figment
 typst compile --root . examples/showcase.typ "docs/preview-{p}.png"
 ```
 
+The captions are Chinese, so whoever regenerates these images needs a CJK font
+installed. Typst does **not** fail on a missing glyph — it draws a `.notdef` box
+and still exits 0 — so a fontless machine happily publishes previews that look
+corrupted while the source is fine. `tests/run.sh` catches that (see
+[Tests](#tests)); install a font such as Noto Sans CJK SC before re-rendering.
+
 ## Requirements
 
 - Typst 0.15.0 or newer (the minimum required by its CeTZ 0.5.3 dependency).
-- No other dependencies.
+- No other dependencies. Figure text uses whatever document font you set, so a
+  figure with Chinese labels needs a CJK font installed — see [Preview](#preview).
 
 ## Naming convention
 
@@ -126,9 +133,31 @@ tree-edges(children)                // 展开全部父子边
 draw-tree(pos, edges, labels:, fills:, badges:, edge-labels:, badge-dir:)
 draw-tree-numbered(pos, edges, numbered, values:)
 draw-heap(values, highlight:, labels:, dx:, dy:, cx:, cy:, r:, fs:)   // 层序二叉堆
+
+tree-chain(items, labels:, gap:, …)   // 一串树并排，相邻之间画箭头
+tree-pair(before, before-root, after, after-root, arrow-label:, …)  // 旋转前 / 旋转后
 ```
 
 `children` looks like `("A": ("B", "C"), "B": ("D",), …)`. Leaves are laid out left to right; each parent is centred over its subtree span.
+
+`tree-pair` / `tree-chain` cover the balance-tree rotation figure, one template
+repeated across a whole chapter (a zig-zig needs three trees, a single rotation
+two). Each tree is laid out by its own `tree-pos` and then concatenated by its
+actual bounding box, so trees with different leaf counts do not drift out of
+alignment the way hand-flipped coordinates do.
+
+```typst
+#canvas({
+  tree-pair(
+    ("k": ("o", "b"), "o": ("a", "x")), "k",     // before
+    ("o": ("a", "k"), "k": ("x", "b")), "o",     // after
+    arrow-label: [左旋],
+  )
+})
+```
+
+These render, so — like every other `draw-*` — they must be called **inside**
+`#canvas({...})`. Called at document level they print their argument tuples.
 
 ### graph — graphs
 
@@ -159,13 +188,22 @@ array-pos(n, x:, y:, cw:, ch:)           // 格位表
 array-pos-centered(n, cx:, y:)           // 居中版
 
 draw-array(pos, values, highlight:, pivot:, index:, …)
-draw-records(pos, records, fields:, widths:, highlight:)   // data|next 多域结点
+draw-records(pos, records, fields:, widths:, highlight:,
+             terminator:, terminator-inside:, terminator-pad:)   // data|next 多域结点
 draw-stack(pos, items, w:, h:, label-top:, label-bottom:)
 draw-queue(pos, items, cw:, ch:, out-label:, in-label:)
 draw-deque-stack(pos, n, left-used:, right-used:)          // 双端栈
 ```
 
 `pivot` circles a cell (quicksort pivot), `index` adds an index row, `highlight` accepts `int` / `array` / `range`.
+
+`draw-records` appends the null pointer to the last record: a diagonal slash plus
+the label outside the node by default, or the label *inside* the last field with
+`terminator-inside: true`. The inside variant measures the label against the field
+width and shrinks the type to fit, so a `next` field narrower than the word still
+cannot spill over the border — but a field that forces the type below ~5 pt is
+unreadable, so give the last field room for the word (`NULL` is ≈0.59 cm at 8 pt).
+`terminator-pad` is the margin kept on each side.
 
 ### table — 2-D grids (boards, cell maps)
 
@@ -186,10 +224,12 @@ and board-state rows.
 ```typst
 mx-cells(rows, cols, cw:, ch:, gap:)      // 纯布局，行 0 在最上面
 draw-matrix(pos, values, row-labels:, row-header:, col-labels:, col-header:,
-            row-title:, col-title:, highlight:, cell-text:)  // 两档轴标签
+            row-title:, col-title:, highlight:, cell-text:,
+            right-labels:, right-gap:, header-fs:, right-fs:, frame:)  // 两档轴标签
 draw-cell-arrows(pos, arrows)     // 这格的值取自那格
 draw-row-slashes(pos, pairs)      // 相邻两行之间的拼接斜线
 draw-cursors(pos, row, items, side:)  // i=0 / j=3 游标箭头
+draw-cell-marks(pos, row, items, side:)  // 格下/格上的 √ × 逐位判定
 draw-node-notes(pos, notes)       // 结点旁挂小注记
 ```
 
@@ -197,6 +237,14 @@ For figures where the grid's values matter less than the axis around it
 (row indices, the characters of `X` and `Y`, `w_i = 2, v_i = 6`) and the
 annotations over it. `gap` on `mx-cells` is the empty band between rows — needed
 whenever `draw-row-slashes` or an in-table `draw-cursors` has to draw there.
+
+Three parameters that exist for a specific figure and are easy to miss:
+`right-labels` puts a second label column on the right (knapsack traceback's
+`x_1 = 1 … x_4 = 0`); `frame: false` plus `none` as a cell value means **no cell
+at all**, which is how a row shorter than the grid avoids rendering empty boxes;
+and `header-fs` / `right-fs` size the second, annotative label tier separately
+from the first. `draw-cell-marks` differs from `draw-cursors`: a cursor *points*
+at a cell and names an index, a mark just puts a `√` / `×` under it.
 
 ### process — 过程图
 
@@ -207,6 +255,7 @@ stages-h(n, render, pw:, ph:, gap:, labels:)
 stages-v(n, render, pw:, ph:, gap:, labels:)
 panel-offsets(n, pw, ph, gap:, cols:)   // 纯函数：各面板左下角
 panel-frame(pos, pw, ph, dashed:)
+panel-letters                            // ("a", "b", … ) 面板编号，超出后退回数字
 ```
 
 `state-strip` is the one to reach for first. A textbook process figure (BFS 的
@@ -249,7 +298,13 @@ draw-curve(pts, color, dashed:)
 draw-legend(pos, items)
 draw-plot-point(p, label:, off:)
 draw-line-through(a, b, extend:, dashed:)   // 切线 / 可行域边界
+draw-interval-bars(items, unit:, clash-size:)  // 每行一条横条，可从右端打 × 标冲突
 ```
+
+`draw-interval-bars` takes `(标签, 开始, 结束, 是否冲突)` rows — the interval
+scheduling / greedy-scheduling figure. Writing it by hand re-derives the same
+offset arithmetic per figure, and the off-by-one (is the bar's start `start*w`
+or `(start-1)*w`?) depends on whether the intervals are 0- or 1-based.
 
 ### geo — computational geometry
 
@@ -311,13 +366,24 @@ tag(pos, body, anchor:, fill:, color:, stroke:)
 strike(a, b, at:, size:)   // 在边上打 ×：该边被否决
 edge-label-pair(a, b, left, right, k:, at-t:)  // 边的两侧各一个标注
 badge(pos, body, dir:)   edge-label(a, b, body, off:, k:)   // k = 沿左法线让开的距离
-subtree(pos, label, dashed:)   brace(a, b, label:)
+subtree(pos, label, dashed:)   brace(a, b, label:)   bracket(x1, x2, y, label:)
 rotate-arc(center, radius:, from:, to:, label:)   stage-arrow(from, to, label:)
 cross(p, size:, weight:)   // 叉号：删掉的边 / 不可行
 halo(p, r:, gap:, color:)  // 结点外的第二道圈
 marker(p, shape:, size:, fill:)  // 实心/空心 圆、方块、菱形
 point(p, r:, color:)  // 实心小点（原 dot：与数学里的 dot 符号同名，0.3.0 改名）
+right-angle(corner, one, two, size:)  // 直角小方块：垂直 / 正交标记
+draw-bezier-arc(left, cw, base, from-i, to-i, drop:)  // 两格之间的跨格弧
 ```
+
+`bracket` is the scalar form of `brace` — give it two x's and a height instead of
+two points, which sidesteps the "is this a centre or an edge?" mistake that
+`brace` invites on node circles. `right-angle(corner, one, two)` draws the small
+square at `corner` between the rays toward `one` and `two` (perpendicular foot,
+projection, midpoint of a symmetric pair — the same three lines were re-derived
+by hand three times before it existed). `draw-bezier-arc` routes an arc between
+two array cells by cell index, so arc height and arrow position follow the cell
+width instead of being recomputed per figure.
 
 **`tag()`: `fill` is a plate, not a text colour.** `plate:` is an alias for it;
 prefer `plate: white` when reading the call aloud. To put a label on top of a line,
@@ -346,9 +412,15 @@ edge-get(table, a, b)      // 无向查表（pair-key 是单向的）
 seg-len(a, b)  seg-dir(a, b)   // 长度、单位方向
 at-perp(a, b, k, t: 0.5)   // 边上一点沿左法线偏移 k —— 给弧标权重
 trim(a, b, r:)             // 两端各缩进 r，结点连边不压圆
+center-pos(shape, cx:, cy:)  // 把一组点整体挪到 (cx, cy) 为中心
 ```
 
 `pair-key` builds dictionary keys for edge annotations — Typst dict keys must be strings, tuples do not work.
+
+`center-pos` exists because every layout starts at `(0, 0)`, so dropping one into
+a panel or beside another figure means recomputing its bounding box by hand each
+time. It accepts a `pos` dictionary or an array of points and keeps the relative
+arrangement.
 
 `at-perp` + `trim` replace the `dx/len`, `dy/len` trigonometry that six figures in the source book each re-derived:
 
@@ -369,10 +441,17 @@ git clone https://github.com/wylovecat/figment && cd figment
 sh tests/run.sh
 ```
 
-`tests/pure-functions.typ` is an assertion sheet: 20 checks over the pure functions
+`tests/pure-functions.typ` is an assertion sheet: 25 checks over the pure functions
 (`cross2`, `signed-area2`, `convex-hull`, `seg-len`, `at-perp`, `trim`, `lowbit`, …),
 each comparing against a hand-computed value. `examples/showcase.typ` renders every
 capability on two pages and doubles as a compile smoke test.
+
+`tests/cjk-probe.typ` is a font guard, not a figure. It is the last check `run.sh`
+reports: it renders the probe twice — normally and with `--ignore-system-fonts` —
+and fails if the two images come out byte-identical, which can only happen when
+this machine cannot draw those characters at all. Typst reports a missing glyph by
+drawing a `.notdef` box and exiting 0, so without this check a fontless machine
+regenerates the README previews as a page of boxes and nothing complains.
 
 Pure functions deserve special attention: when a module is only *available* but not
 *used* by a given document, its bugs stay invisible. `convex-hull` once carried three

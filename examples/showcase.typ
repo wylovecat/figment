@@ -1,12 +1,12 @@
-// figment 总览示例：一页看完全部主要能力。
+// figment 总览示例：两页看完全部主要能力。
 //
-// 在包目录内编译：
-//   typst compile --root . examples/showcase.typ "/tmp/show-{p}.png"
+// 在包目录内编译（示例文案是中文，需要机器上装有中文字体）：
+//   typst compile --root . examples/showcase.typ "docs/preview-{p}.png"
 // 在引用本包的项目里：
-//   #import "@preview/figment:0.3.0": *
+//   #import "@preview/figment:0.19.0": *
 #import "../lib.typ": *
 
-#set page(width: 17cm, height: 24cm, margin: 0.7cm)
+#set page(width: 17cm, height: 26cm, margin: 0.7cm)
 #set text(size: 9pt)
 
 #let cap(body) = block(
@@ -61,8 +61,9 @@
   draw-array((0.0, 1.35), (3, 1, 4, 1, 5, 9), cw: 0.6, ch: 0.55,
     highlight: range(2, 4))
   // draw-array / draw-records 的首参是**左下角坐标**（不是 array-pos 的返回值）
+  // next 域要够宽：框内的 NULL 在 8pt 下约 0.59cm，0.45 的域会被压到放不下
   draw-records((0.0, 0.0), ((10, none), (20, none), (30, none)),
-    fields: ("data", "next"), widths: (0.8, 0.45), gap: 0.4,
+    fields: ("data", "next"), widths: (0.8, 0.68), gap: 0.4,
     terminator-inside: true)
 })
 #cap[4 · `highlight:` 接区间 / 列表 / 下标；`draw-records` 的多域结点自动切分。]
@@ -70,7 +71,8 @@
 // ---------- 5. 栈与队列 ----------
 #canvas({
   draw-stack((0.0, 0.0), (3, 1, 4, 1), label-top: [栈顶], w: 1.9)
-  draw-queue((3.5, 0.0), (1, 4, 1, 5), cw: 1.4, ch: 0.8)
+  // 队列左缘要给「出队」箭头和它的标注留位，否则会和栈的「栈底」叠字
+  draw-queue((4.75, 0.0), (1, 4, 1, 5), cw: 1.4, ch: 0.8)
 })
 #cap[5 · `draw-stack` / `draw-queue` 自带进出箭头与端点标注。]
 
@@ -156,7 +158,8 @@
 #canvas({
   partition-bar((0.0, 1.45), ((0.45, [$t$]), (2.2, [$?$]), (1.8, [$< t$]), (1.6, [$>= t$])),
     marks: ((0, [$l$]), (0.45 / 6.05, [$i$]), (2.65 / 6.05, [$m$]), (1, [$u$])))
-  fraction-table((0.0, -0.45), (1.3, 1.3, 1.1, 1.3),
+  // 上标（英里³）会抬高行盒，行高给小了会顶穿上边框
+  fraction-table((0.0, -0.45), (1.35, 1.35, 1.15, 1.5), h: 0.82,
     ([1000 英里], [1000 英里], [1 英里], [20 英里³]),
     (none, none, [5000 年], none))
   bead((7.4, 1.7), 0.42)

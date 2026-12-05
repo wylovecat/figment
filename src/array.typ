@@ -92,7 +92,8 @@
 /// highlight: 高亮第几条记录
 #let draw-records(pos, records, fields: ((),), widths: none,
                   highlight: (), terminator: "NULL", gap: 0.7,
-                  field-fs: none, terminator-inside: false, t: theme) = {
+                  field-fs: none, terminator-inside: false,
+                  terminator-pad: 0.04, t: theme) = {
   let nf = fields.len()
   let ws = if widths == none {
     range(nf).map(i => t.cw)
@@ -125,8 +126,17 @@
       let lastw = ws.at(nf - 1)
       let lx = x0 + bw - lastw
       if terminator-inside {
-        content((lx + lastw / 2, y0 + h / 2),
-          text(size: fsz * 0.86, fill: t.text)[#terminator])
+        // 终结符要放进最后一个域里，而域宽是调用方给的：`next` 这种域
+        // 往往只有 0.45，`NULL` 在 8pt 下约 0.6，直接居中会压出格线。
+        // 这里按实测宽度等比缩小字号，任何域宽下都不出格。
+        // 坐标是画布单位、measure 得到的是绝对长度，用 ctx.length 换算。
+        draw.get-ctx(ctx => {
+          let probe = measure(text(size: fsz * 0.86)[#terminator]).width
+          let avail = (lastw - 2 * terminator-pad) * ctx.length
+          let k = if probe > avail and probe > 0pt { avail / probe } else { 1 }
+          content((lx + lastw / 2, y0 + h / 2),
+            text(size: fsz * 0.86 * k, fill: t.text)[#terminator])
+        })
       } else {
         line((lx + 0.10, y0 + 0.10), (lx + lastw - 0.10, y0 + h - 0.10),
           stroke: t.lw-thin + t.gray)

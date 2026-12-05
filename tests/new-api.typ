@@ -44,3 +44,12 @@
   draw-ellipse((4.2, 1.4), 1.4, 0.9, dashed: true)
   edge-label((0.2, 0.2), (3.4, 2.6), [k=0.3], k: 0.3, fs: 7pt)
 })
+
+// ---- draw-records 的框内终结符：窄域必须自动缩字，宽域必须保持原字号 ----
+// 两行并排看：上面 next 域只有 0.30（缩字），下面 1.60（原样）。
+#canvas({
+  draw-records((0.0, 1.1), ((10, none), (20, none)), fields: ("data", "next"),
+    widths: (0.8, 0.30), gap: 0.3, terminator-inside: true)
+  draw-records((0.0, 0.0), ((10, none), (20, none)), fields: ("data", "next"),
+    widths: (0.8, 1.60), gap: 0.3, terminator-inside: true)
+})
