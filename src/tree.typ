@@ -177,3 +177,87 @@
   draw-tree(pos, binary-edges(n), labels: labs, fills: fills, r: r, t: t)
 }
 
+
+// ============================================================
+// 旋转对照图（两棵树并排 + 中间箭头）
+// ============================================================
+
+/// 并排画「旋转前 / 旋转后」两棵树，中间一个水平箭头和标注。
+///
+/// 平衡树（Treap / Splay / AVL）的章节里，旋转图是同一个模板：
+/// 左树、名称在箭头上方、右树。5.13 / 5.16 / 5.17 / 5.18 / 5.20 都是它。
+/// 手写时每张图都要各自算两棵树的宽度、把它们对齐到同一条基线上，
+/// 而且两棵树叶数不同时很容易左右错位。
+///
+/// 这里用 `tree-pos` 各排一次，再按实际包围盒左对齐拼接，
+/// 高度按各自深度分别放置（不强行拉平）。
+///
+/// ```typst
+/// #tree-pair(
+///   ("k": ("o", "b"), "o": ("a", "x")), "k",     // 旋转前
+///   ("o": ("a", "k"), "k": ("x", "b")), "o",     // 旋转后
+///   arrow-label: [左旋],
+/// )
+/// ```
+///
+/// - `fills`：结点名 → 填充色（原书用浅色标出被移动的三个结点）
+/// - `r` / `fs`：圆半径与字号
+/// - `gap`：两树之间留给箭头与文字的距离
+#let tree-pair(before, before-root, after, after-root,
+               arrow-label: none, gap: 0.95, dx: 0.52, dy: 0.48,
+               fills: (:), r: 0.155, fs: none, x: 0.0, y: 0.0, t: theme) = {
+  let fsz = if fs == none { t.fs } else { fs }
+  let L1 = tree-pos(before, root: before-root, dx: dx, dy: dy, t: t)
+  let L2 = tree-pos(after, root: after-root, dx: dx, dy: dy, t: t)
+  // 各自的 x 包围盒
+  // 不用 fold + calc.min：calc.min 的参数形式不稳定，直接循环更可靠
+  let span(pos) = {
+    let (lo, hi) = (1e9, -1e9)
+    for p in pos.values() {
+      lo = calc.min(lo, p.at(0))
+      hi = calc.max(hi, p.at(0))
+    }
+    (lo, hi)
+  }
+  let (a0, a1) = span(L1.pos)
+  let (b0, b1) = span(L2.pos)
+  let w1 = a1 - a0
+  let w2 = b1 - b0
+  // 左树左边界对齐到 0；右树接在箭头之后
+  let shift1 = x - a0
+  let shift2 = x + w1 + gap - b0
+  // dict.map 只传值，要拿键必须用 pairs()
+  let sh(pos, s) = pos.pairs().map(((k, p)) => (k, (p.at(0) + s, p.at(1) + y))).to-dict()
+
+  // 画一棵树（边在下、圆在上）
+  let draw-one(pos, ch) = {
+    for (u, vs) in ch {
+      if u not in pos { continue }
+      for v in vs {
+        if v not in pos { continue }
+        line(pos.at(u), pos.at(v), stroke: t.lw + t.line)
+      }
+    }
+    for (k, p) in pos {
+      let f = fills.at(k, default: white)
+      circle(p, radius: r, fill: f, stroke: t.lw + t.gray)
+      content(p, text(size: fsz)[$#k$])
+    }
+  }
+  draw-one(sh(L1.pos, shift1), before)
+  draw-one(sh(L2.pos, shift2), after)
+
+  // 中间箭头：水平，位于左树中部高度
+  // 箭头放在左树的中等高度：取 y 的平均值
+  let mid-y = {
+    let acc = 0.0
+    for p in L1.pos.values() { acc = acc + p.at(1) }
+    acc / L1.pos.len()
+  }
+  let x0 = x + w1 + gap * 0.18
+  let x1 = x + w1 + gap * 0.82
+  arrow((x0, mid-y), (x1, mid-y), t: t)
+  if arrow-label != none {
+    content(((x0 + x1) / 2, mid-y + 0.26), text(size: fsz, arrow-label))
+  }
+}

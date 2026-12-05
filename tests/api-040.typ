@@ -278,3 +278,16 @@
   }, length: 1cm)
 }
 #cap[17 · `draw-halfplane-lines` 自动裁切、加箭头、编号；虚线项传第 4 个字段。]
+
+// ---- 18. tree-pair()：旋转前后两棵树并排 ----
+// 平衡树章节的旋转图基本都是这个模板；两棵树叶数不同时手写很容易左右错位。
+#canvas({
+  tree-pair(
+    ("k": ("o", "b"), "o": ("a", "x")), "k",
+    ("o": ("a", "k"), "k": ("x", "b")), "o",
+    arrow-label: [左旋], gap: 0.95,
+    fills: ("k": theme.fill, "o": theme.fill, "x": theme.fill),
+    r: 0.13, fs: 6pt, t: theme,
+  )
+}, length: 1cm)
+#cap[18 · `tree-pair` 并排两棵树、中间箭头与标注；两棵树按包围盒自动对齐。]

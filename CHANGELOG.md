@@ -4,6 +4,27 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.16.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the Treap rotation figure (5.13), the first of five-or-so "before / after a
+rotation" figures in the balanced-tree chapter (5.13, 5.16, 5.17, 5.18, 5.20).
+
+- Added `tree-pair(before, before-root, after, after-root, arrow-label:)`.
+  Lays out each tree with `tree-pos`, aligns them by their actual bounding box,
+  draws both, and puts an arrow with a label in the gap. Written by hand, the two
+  trees drift apart as soon as their leaf counts differ, which is exactly what a
+  rotation does.
+- `x` / `y` offset parameters, because a render function cannot be wrapped in
+  `translate(...)` -- that needs content, and returning content would violate the
+  package's rule that drawing functions return nothing.
+- Two Typst traps worth recording, both hit while writing this:
+  * `calc.min` / `calc.max` are awkward to pass to `fold`; a plain loop over the
+    points is clearer and does not break.
+  * `dict.map` passes values only, so shifting every point needs
+    `.pairs().map(((k, p)) => ...).to-dict()`; and dictionary membership is
+    `k in dict`, not `dict.contains(k)`.
+- tests/api-040.typ: the left-rotation case with three highlighted nodes.
 ## 0.15.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
