@@ -4,6 +4,33 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.18.1
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+Caught while migrating the book's LCS table onto 0.18.0's `draw-matrix`: the book
+gave the two axes **different** clearances (row side 0.14 / 0.28, column side
+0.46 / 0.56). One shared `label-gap` could not express that, and the table came
+out 2 mm too tight above the grid.
+
+- `draw-matrix` takes `row-gap` / `col-gap` and `row-tier-gap` / `col-tier-gap`.
+  All four fall back to the existing `label-gap` / `tier-gap`, so 0.18.0 call
+  sites are unaffected.
+- `row-title` now sits in the corner: same column as `row-header`, on row 0's
+  baseline. That is where an axis name belongs (`X =` beside the `X` character
+  column), and it means `row-header`'s first entry should be empty -- the corner
+  cell is empty anyway.
+- tests/api-050.typ case 3 uses the per-axis gaps.
+
+Also verified during the migration, and left as-is rather than "fixed":
+
+- `cell-stroke` must stay colour-only where the source figure used colour-only.
+  Passing `t.lw-thin + color` renders a visibly thinner grid; the book's LCS
+  table had used the default width.
+- The suffix-array table (`mx-cells(gap:)` + `draw-row-slashes`) migrated to a
+  **pixel-identical** page. The LCS table shifts by about 1 px because the new
+  label extents change the figure's natural bounding box under `align(center)`;
+  content is identical, so it was left alone.
+
 ## 0.18.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).

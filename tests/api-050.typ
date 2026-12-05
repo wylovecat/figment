@@ -76,10 +76,12 @@
     row-header: ("", ..xs),
     row-title: $X =$,
     highlight: ((6, 6),),
-    tier-gap: 0.34,
+    // 两侧留白本就不同：行侧只有"下标+字符"，列侧字符行还要离表格更远
+    row-gap: 0.14, row-tier-gap: 0.28,
+    col-gap: 0.46, col-tier-gap: 0.56,
   )
 }, length: 1cm)
-#cap[3 · 两档轴标签：`col-labels` 是下标、`col-header` 是字符；`col-title`/`row-title` 自动让到最外侧。]
+#cap[3 · 两档轴标签 + 两侧独立留白（`row-gap`/`col-gap`）；轴名落在角落格，所以 `row-header` 第 0 项要留空。]
 
 // ============ 4. 倍增表：行间斜线 ============
 // 对应书里图 9.6。斜线必须落在行间空隙里，所以 mx-cells 要给 gap。

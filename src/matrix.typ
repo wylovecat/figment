@@ -102,8 +102,16 @@
                  highlight: (), cell-text: (:),
                  fill: white, cell-stroke: none, fs: none, label-fs: none,
                  label-gap: 0.14, tier-gap: 0.28,
+                 row-gap: none, col-gap: none,
+                 row-tier-gap: none, col-tier-gap: none,
                  close-right: true, close-bottom: false, t: theme) = {
   let (x, y, w, h) = (pos.x, pos.y, pos.w, pos.h)
+  // 两侧需要的留白并不相同：左侧只有"下标 + 一个字符"，
+  // 上方的字符行还要和表格拉开距离才不挤。默认沿用共享值，可分别覆盖。
+  let rg = if row-gap == none { label-gap } else { row-gap }
+  let cg = if col-gap == none { label-gap } else { col-gap }
+  let rtg = if row-tier-gap == none { tier-gap } else { row-tier-gap }
+  let ctg = if col-tier-gap == none { tier-gap } else { col-tier-gap }
   let step = h + pos.gap
   let rows = pos.rows
   let cols = pos.cols
@@ -134,8 +142,8 @@
   }
 
   // ---- 列标签（表格上方两档）----
-  let yL1 = y + label-gap
-  let yL2 = y + label-gap + tier-gap
+  let yL1 = y + cg
+  let yL2 = y + cg + ctg
   for (c, lab) in col-labels.enumerate() {
     if c >= cols { break }
     content((x + c * w + w / 2, yL1), text(size: lsz)[#lab])
@@ -146,23 +154,24 @@
   }
   if col-title != none {
     let ty = if col-header.len() > 0 { yL2 } else { yL1 }
-    content((x - label-gap, ty), text(size: lsz)[#col-title], anchor: "east")
+    content((x - rg, ty), text(size: lsz)[#col-title], anchor: "east")
   }
 
   // ---- 行标签（表格左侧两档）----
   for (r, lab) in row-labels.enumerate() {
     if r >= rows { break }
-    content((x - label-gap, y - r * step - h / 2),
+    content((x - rg, y - r * step - h / 2),
       text(size: lsz)[#lab], anchor: "east")
   }
   for (r, lab) in row-header.enumerate() {
     if r >= rows { break }
-    content((x - label-gap - tier-gap, y - r * step - h / 2),
+    content((x - rg - rtg, y - r * step - h / 2),
       text(size: lsz, style: "italic")[#lab], anchor: "east")
   }
   if row-title != none {
-    // 轴名画在最高一行的行标签外侧
-    let tx = if row-header.len() > 0 { x - label-gap - 2 * tier-gap } else { x - label-gap - tier-gap }
+    // 轴名画在"角落"位置：与 row-header 同列，但落在第 0 行的 y 上。
+    // 所以调用方应把 row-header 的第 0 项留空（那里本来就是角落格）。
+    let tx = if row-header.len() > 0 { x - rg - rtg } else { x - rg }
     content((tx, y - h / 2), text(size: lsz)[#row-title], anchor: "east")
   }
 
