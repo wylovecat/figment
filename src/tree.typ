@@ -203,14 +203,22 @@
 /// - `fills`：结点名 → 填充色（原书用浅色标出被移动的三个结点）
 /// - `r` / `fs`：圆半径与字号
 /// - `gap`：两树之间留给箭头与文字的距离
-#let tree-pair(before, before-root, after, after-root,
-               arrow-label: none, gap: 0.95, dx: 0.52, dy: 0.48,
-               fills: (:), r: 0.155, fs: none, x: 0.0, y: 0.0, t: theme) = {
+/// 一串树并排，相邻两棵之间画一个水平箭头和标注。
+///
+/// 这是平衡树旋转图的通用形态：Splay 的 zig-zig / zig-zag 要画**三棵**
+/// （旋转前、第一次旋转后、第二次旋转后），单旋转只要两棵。
+/// `items` 每项是 `(children 字典, 根名)`，`labels` 是箭头标注（比 items 少一个）。
+///
+/// 每棵树各自用 `tree-pos` 排布，再按各自的包围盒依次拼接 ——
+/// 树与树之间不共用坐标，所以叶数变化不会让它们错位。
+///
+/// `fills`：结点名 → 填充色（原书用浅色标出被移动的结点）
+/// `x` / `y`：整体平移（渲染函数不能用 `translate()` 包）
+#let tree-chain(items, labels: (), gap: 0.95, dx: 0.52, dy: 0.48,
+                fills: (:), r: 0.155, fs: none, x: 0.0, y: 0.0, t: theme) = {
   let fsz = if fs == none { t.fs } else { fs }
-  let L1 = tree-pos(before, root: before-root, dx: dx, dy: dy, t: t)
-  let L2 = tree-pos(after, root: after-root, dx: dx, dy: dy, t: t)
-  // 各自的 x 包围盒
-  // 不用 fold + calc.min：calc.min 的参数形式不稳定，直接循环更可靠
+  // 先全部排好，再算每棵的横向跨度
+  let layouts = items.map(it => tree-pos(it.at(0), root: it.at(1), dx: dx, dy: dy, t: t))
   let span(pos) = {
     let (lo, hi) = (1e9, -1e9)
     for p in pos.values() {
@@ -219,18 +227,18 @@
     }
     (lo, hi)
   }
-  let (a0, a1) = span(L1.pos)
-  let (b0, b1) = span(L2.pos)
-  let w1 = a1 - a0
-  let w2 = b1 - b0
-  // 左树左边界对齐到 0；右树接在箭头之后
-  let shift1 = x - a0
-  let shift2 = x + w1 + gap - b0
-  // dict.map 只传值，要拿键必须用 pairs()
-  let sh(pos, s) = pos.pairs().map(((k, p)) => (k, (p.at(0) + s, p.at(1) + y))).to-dict()
-
-  // 画一棵树（边在下、圆在上）
-  let draw-one(pos, ch) = {
+  let spans = layouts.map(L => span(L.pos))
+  // 依次拼接：第 i 棵的右边界 + gap 就是第 i+1 棵的左边界
+  let cursors = ()
+  let cur = x
+  for (i, sp) in spans.enumerate() {
+    cursors.push(cur - sp.at(0))
+    cur = cur + (sp.at(1) - sp.at(0)) + gap
+  }
+  let shift(pos, s) = pos.pairs().map(((k, p)) => (k, (p.at(0) + s, p.at(1) + y))).to-dict()
+  for (i, L) in layouts.enumerate() {
+    let pos = shift(L.pos, cursors.at(i))
+    let ch = items.at(i).at(0)
     for (u, vs) in ch {
       if u not in pos { continue }
       for v in vs {
@@ -239,25 +247,35 @@
       }
     }
     for (k, p) in pos {
-      let f = fills.at(k, default: white)
-      circle(p, radius: r, fill: f, stroke: t.lw + t.gray)
+      circle(p, radius: r, fill: fills.at(k, default: white), stroke: t.lw + t.gray)
       content(p, text(size: fsz)[$#k$])
     }
   }
-  draw-one(sh(L1.pos, shift1), before)
-  draw-one(sh(L2.pos, shift2), after)
+  // 相邻两棵之间的箭头与标注
+  for i in range(items.len() - 1) {
+    let w = spans.at(i).at(1) - spans.at(i).at(0)
+    let x0 = cursors.at(i) + spans.at(i).at(1) + gap * 0.18
+    let x1 = cursors.at(i) + spans.at(i).at(1) + gap * 0.82
+    // 箭头高度取左树的平均 y
+    let mid-y = {
+      let acc = 0.0
+      for p in layouts.at(i).pos.values() { acc = acc + p.at(1) + y }
+      acc / layouts.at(i).pos.len()
+    }
+    arrow((x0, mid-y), (x1, mid-y), t: t)
+    if i < labels.len() and labels.at(i) != none {
+      content(((x0 + x1) / 2, mid-y + 0.26), text(size: fsz, labels.at(i)))
+    }
+  }
+}
 
-  // 中间箭头：水平，位于左树中部高度
-  // 箭头放在左树的中等高度：取 y 的平均值
-  let mid-y = {
-    let acc = 0.0
-    for p in L1.pos.values() { acc = acc + p.at(1) }
-    acc / L1.pos.len()
-  }
-  let x0 = x + w1 + gap * 0.18
-  let x1 = x + w1 + gap * 0.82
-  arrow((x0, mid-y), (x1, mid-y), t: t)
-  if arrow-label != none {
-    content(((x0 + x1) / 2, mid-y + 0.26), text(size: fsz, arrow-label))
-  }
+/// 两棵树并排（`tree-chain` 的常用特例）。
+#let tree-pair(before, before-root, after, after-root,
+               arrow-label: none, gap: 0.95, dx: 0.52, dy: 0.48,
+               fills: (:), r: 0.155, fs: none, x: 0.0, y: 0.0, t: theme) = {
+  tree-chain(
+    ((before, before-root), (after, after-root)),
+    labels: (arrow-label,), gap: gap, dx: dx, dy: dy,
+    fills: fills, r: r, fs: fs, x: x, y: y, t: t,
+  )
 }

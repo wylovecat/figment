@@ -291,3 +291,18 @@
   )
 }, length: 1cm)
 #cap[18 · `tree-pair` 并排两棵树、中间箭头与标注；两棵树按包围盒自动对齐。]
+
+// ---- 19. tree-chain()：多棵树串联（Splay 的 zig-zig / zig-zag 要三棵）----
+#canvas({
+  tree-chain(
+    (
+      (("e": ("c", "f"), "c": ("x", "d"), "x": ("a", "b")), "e"),
+      (("c": ("x", "e"), "x": ("a", "b"), "e": ("d", "f")), "c"),
+      (("x": ("a", "c"), "c": ("b", "e"), "e": ("d", "f")), "x"),
+    ),
+    gap: 0.80, dx: 0.42, dy: 0.40,
+    fills: ("e": theme.fill, "c": theme.fill, "x": theme.fill),
+    r: 0.115, fs: 5.5pt, t: theme,
+  )
+}, length: 1cm)
+#cap[19 · `tree-chain` 串三棵树，每两棵之间自动放箭头；`tree-pair` 是它取两个的特例。]

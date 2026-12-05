@@ -4,6 +4,20 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.17.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the Splay rotation cases (5.16–5.18). The single-rotation figure needed two
+trees, but zig-zig and zig-zag each need **three**: before, after the first
+rotation, after the second. 0.16.0's `tree-pair` could not express that.
+
+- Added `tree-chain(items, labels:)`. `items` are `(children, root)` pairs;
+  each tree is laid out independently with `tree-pos` and the chains are joined
+  by their own bounding boxes, so a rotation that changes the leaf count cannot
+  misalign the next tree.
+- `tree-pair` is now a thin wrapper over `tree-chain`, so the two-tree call sites
+  (5.13 and every future single rotation) keep working unchanged.
+- tests/api-040.typ: the three-tree zig-zig case.
 ## 0.16.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).

@@ -3,7 +3,7 @@
 // 包入口。汇总 re-export 各模块。
 //
 // 典型用法：
-//   #import "@local/figment:0.16.0": *
+//   #import "@local/figment:0.17.0": *
 //   #canvas({
 //     let pos = binary-pos(7)          // 纯函数：算坐标（可返回值）
 //     draw-tree(pos, edges)            // 绘图：不返回值
@@ -79,7 +79,7 @@
 // ---- 树：布局（返回值）+ 渲染（不返回值）----
 #import "src/tree.typ": (
   binary-pos, binary-edges, tree-pos, tree-edges,
-  draw-tree, draw-tree-numbered, draw-heap, tree-pair,
+  draw-tree, draw-tree-numbered, draw-heap, tree-pair, tree-chain,
 )
 
 // ---- 技术书常用图元（文件柱、流程框、划分条、分式表、珍珠、自然尺寸）----
