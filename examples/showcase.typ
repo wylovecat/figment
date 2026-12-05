@@ -3,7 +3,7 @@
 // 在包目录内编译（示例文案是中文，需要机器上装有中文字体）：
 //   typst compile --root . examples/showcase.typ "docs/preview-{p}.png"
 // 在引用本包的项目里：
-//   #import "@preview/figment:0.19.0": *
+//   #import "@preview/figment:0.19.1": *
 #import "../lib.typ": *
 
 #set page(width: 17cm, height: 26cm, margin: 0.7cm)

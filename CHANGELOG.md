@@ -4,6 +4,39 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.19.1
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged). Fixes the published previews and
+one figure helper; the first version of this package published to Typst Universe.
+
+- `draw-records(terminator-inside: true)` wrote the null pointer at a fixed size,
+  so a `next` field narrower than the word (`NULL` is ≈0.59 cm at 8 pt) spilled
+  over the cell border. It now measures the label against the field width and
+  shrinks it to fit; the new `terminator-pad` (default 0.04) is the side margin.
+
+### Fixed (repo, not package API)
+
+- `docs/preview-*.png` were last rendered at 0.4.0 and had **missing-glyph
+  boxes** for most Chinese characters. The source is fine: Typst draws a missing
+  glyph as `.notdef` and still exits 0, so a machine without a CJK font silently
+  produces "corrupted"-looking images. Both previews are re-rendered from the
+  current tree, and `tests/run.sh` now renders a CJK probe twice (normal vs.
+  `--ignore-system-fonts`) and fails if the two match — that can only happen
+  when the machine cannot draw those characters.
+- The showcase put `draw-queue` close enough to `draw-stack` that the "出队"
+  label overlapped the stack's "栈底" label; the queue now starts at 4.75.
+- `fraction-table`'s last cell (`20 英里³`) had its superscript clipped by the
+  top rule. The showcase passes a taller `h` and a wider last column.
+- The showcase rendered 3 pages while the README promised two; the page is now
+  26 cm so it fits on two again, and stale `0.3.0` import comments in it are
+  updated.
+- README: the import version was still 0.17.0, and nine exported helpers
+  (`tree-chain`, `tree-pair`, `draw-interval-bars`, `draw-cell-marks`,
+  `bracket`, `right-angle`, `draw-bezier-arc`, `panel-letters`, `center-pos`)
+  had no entry at all. All 124 exports are now listed; the `draw-matrix`
+  parameters added in 0.19.0 are documented, and the preview section says why a
+  missing CJK font silently ships boxes.
+
 ## 0.19.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
@@ -37,34 +70,6 @@ Notes from the migrations, kept because they will bite again:
   rows (6.7) have no cell frames, a colon after each label, and hand-tuned
   cursor clearance. Forcing them through `draw-matrix` pushed the cursors into
   the row below. Not every one-off is a duplicate.
-
-### Fixed (repo, not package API)
-
-- `docs/preview-*.png` were last rendered at 0.4.0 and had **missing-glyph
-  boxes** for most Chinese characters. The source is fine: Typst draws a missing
-  glyph as `.notdef` and still exits 0, so a machine without a CJK font silently
-  produces "corrupted"-looking images. Both previews are re-rendered from the
-  current tree, and `tests/run.sh` now renders a CJK probe twice (normal vs.
-  `--ignore-system-fonts`) and fails if the two match — that can only happen
-  when the machine cannot draw those characters.
-- The showcase put `draw-queue` close enough to `draw-stack` that the "出队"
-  label overlapped the stack's "栈底" label; the queue now starts at 4.75.
-- `fraction-table`'s last cell (`20 英里³`) had its superscript clipped by the
-  top rule. The showcase passes a taller `h` and a wider last column.
-- The showcase rendered 3 pages while the README promised two; the page is now
-  26 cm so it fits on two again, and stale `0.3.0` import comments in it are
-  updated.
-- `draw-records(terminator-inside: true)` wrote the null pointer at a fixed size,
-  so a `next` field narrower than the word (`NULL` is ≈0.59 cm at 8 pt) spilled
-  over the cell border. It now measures the label against the field width and
-  shrinks it to fit; `terminator-pad` (default 0.04) sets the side margin. The
-  showcase's `next` field is widened to 0.68 so the word stays full size.
-- README: the import version was still 0.17.0, and nine exported helpers
-  (`tree-chain`, `tree-pair`, `draw-interval-bars`, `draw-cell-marks`,
-  `bracket`, `right-angle`, `draw-bezier-arc`, `panel-letters`, `center-pos`)
-  had no entry at all. All 124 exports are now listed; the `draw-matrix`
-  parameters added here are documented, and the preview section says why a
-  missing CJK font silently ships boxes.
 
 ## 0.18.1
 
