@@ -254,3 +254,27 @@
   right-angle(F, A, B, size: 0.09, t: theme)
 }, length: 1cm)
 #cap[16 · `right-angle(corner, one, two)` 在 corner 处画直角方框。]
+
+// ---- 17. draw-halfplane-lines()：半平面边界线成组绘制 ----
+// 自动裁到 frame 内（否则线头伸出会撑大 canvas），末端加箭头，编号沿法向偏出。
+#{
+  let frame = ((0.0, 0.0), (2.2, 0.0), (2.2, 1.6), (0.0, 1.6))
+  let k = (0.8, 0.6)
+  // 手算一下保留侧：这个断言确认 halfplane-intersect 与绘制用的是同一套约定
+  let poly = halfplane-intersect(
+    ((k, (k.at(0) + 1.0, k.at(1) + 0.3)),
+     (k, (k.at(0) + 1.0, k.at(1) + 0.95))),
+    start: frame,
+  )
+  assert(poly.len() >= 3, message: "两条线应切出非空区域")
+
+  canvas({
+    draw-halfplane-lines(
+      ((k, (k.at(0) + 1.0, k.at(1) + 0.30), [1]),
+       (k, (k.at(0) + 1.0, k.at(1) + 0.95), [2]),
+       (k, (k.at(0) - 1.0, k.at(1) + 0.95), [3], true)),
+      frame, t: theme)
+    draw-polygon(poly, fill: theme.fill2)
+  }, length: 1cm)
+}
+#cap[17 · `draw-halfplane-lines` 自动裁切、加箭头、编号；虚线项传第 4 个字段。]

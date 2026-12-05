@@ -287,3 +287,57 @@
     }
   }
 }
+
+// ============================================================
+// 半平面边界线的成组绘制
+// ============================================================
+
+/// 画一组半平面的边界线：裁到画框内、末端加箭头、旁边标编号。
+///
+/// 半平面交的示意图几乎都是这个套路，而这段代码在本项目里手写过四次
+/// （11.14 / 11.15 / 11.16 / 11.17），每次都各自处理「线太长伸出画框」
+/// 和「编号压在线上」两个坑：
+///
+/// - 线不裁会伸出画框，把 `canvas` 的自然尺寸撑大，同一行里几个格子
+///   尺寸就不一致了；
+/// - 编号若按切向放会压在线上，必须沿法向偏出去。
+///
+/// `lines` 每项是 `(a, b, label)` 或 `(a, b, label, dashed)`，
+/// 其中 `a → b` 给出方向（保留侧是左侧）。`frame` 是裁切用的多边形。
+///
+/// ```typst
+/// #draw-halfplane-lines(
+///   ((k, (k.at(0)+1, k.at(1)+0.3), [1]),
+///    (k, (k.at(0)+1, k.at(1)+0.95), [2], true)),
+///   frame, t: theme,
+/// )
+/// ```
+#let draw-halfplane-lines(lines, frame, num-fs: none, weight: none,
+                          color: none, t: theme) = {
+  let fsz = if num-fs == none { t.fs-sm } else { num-fs }
+  let w = if weight == none { t.lw } else { weight }
+  for item in lines {
+    let (a, b, label) = (item.at(0), item.at(1), item.at(2))
+    let is-dash = if item.len() >= 4 { item.at(3) } else { false }
+    let c = if color == none { (if is-dash { t.gray } else { t.line }) } else { color }
+    let d = (b.at(0) - a.at(0), b.at(1) - a.at(1))
+    let seg = clip-line-convex(frame, a, d)
+    if seg == none { continue }
+    let (s1, s2) = seg
+    draw.line(s1, s2,
+      stroke: (paint: c, thickness: w, dash: if is-dash { "dashed" } else { none }))
+    // 箭头贴正向端
+    let len = calc.sqrt(calc.pow(s2.at(0) - s1.at(0), 2) + calc.pow(s2.at(1) - s1.at(1), 2))
+    if len > 0.02 {
+      let ux = (s2.at(0) - s1.at(0)) / len
+      let uy = (s2.at(1) - s1.at(1)) / len
+      let tip = (s2.at(0) - ux * 0.02, s2.at(1) - uy * 0.02)
+      arrow((tip.at(0) - ux * 0.10, tip.at(1) - uy * 0.10), tip, t: t)
+      // 编号沿法向偏出去，避免压线
+      if label != none {
+        draw.content((s2.at(0) - uy * 0.14, s2.at(1) + ux * 0.14),
+          text(size: fsz, label))
+      }
+    }
+  }
+}

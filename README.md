@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.5.3": canvas
-#import "@preview/figment:0.14.0": *
+#import "@preview/figment:0.15.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/figment:0.14.0": *
+#import "@local/figment:0.15.0": *
 ```
 
 ### From the preview namespace
@@ -46,7 +46,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/figment:0.14.0": *
+#import "@preview/figment:0.15.0": *
 ```
 
 ## Preview
@@ -248,6 +248,7 @@ draw-polygon(pts, fill:, dashed-edges:)
 draw-hatch(segs)
 draw-infinite-line(a, b, extend:)
 draw-halfplane-arrow(a, b, at:)      // 半平面的保留侧箭头
+draw-halfplane-lines(lines, frame)    // 成组画半平面边界线：裁切+箭头+编号
 draw-points(pts, labels:)
 ```
 

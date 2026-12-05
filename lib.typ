@@ -3,7 +3,7 @@
 // 包入口。汇总 re-export 各模块。
 //
 // 典型用法：
-//   #import "@local/figment:0.14.0": *
+//   #import "@local/figment:0.15.0": *
 //   #canvas({
 //     let pos = binary-pos(7)          // 纯函数：算坐标（可返回值）
 //     draw-tree(pos, edges)            // 绘图：不返回值
@@ -61,6 +61,7 @@
   cross2, signed-area2, convex-hull, clip-line-convex, hatch-segments,
   clip-halfplane, halfplane-intersect, line-intersect, side-of,
   draw-polygon, draw-hatch, draw-infinite-line, draw-halfplane-arrow, draw-points,
+  draw-halfplane-lines,
 )
 
 // ---- 数组 / 链表 / 栈 / 队列 ----

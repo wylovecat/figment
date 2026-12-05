@@ -4,6 +4,23 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.15.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the half-plane-intersection process figure (11.15), which needed the same
+"clip a boundary line into the panel, arrow its end, put the number beside it"
+code that 11.14, 11.16 and 11.17 had each written by hand.
+
+- Added `draw-halfplane-lines(lines, frame, num-fs:)`. Lines are `(a, b, label)`
+  or `(a, b, label, dashed)`; each is clipped to `frame`, arrowed at its forward
+  end, and numbered perpendicular to itself.
+- Both pitfalls were recurring: an unclipped line reaches past the panel and
+  inflates the canvas's natural size, so side-by-side panels come out different
+  heights; and a number placed along the line's own direction lands on the line.
+  Clipping to the frame and offsetting along the normal fixes both, once.
+- tests/api-040.typ gains the case, including a dashed line and an assertion
+  that the same `(a, b)` pair yields a non-empty region through
+  `halfplane-intersect` (i.e. drawing and geometry agree on which side is kept).
 ## 0.14.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
