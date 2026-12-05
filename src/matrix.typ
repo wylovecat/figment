@@ -89,12 +89,16 @@
 ///
 /// 参数：
 /// - `pos`：`mx-cells()` 的返回值
-/// - `values`：二维数组；`""` 与 `none` 都表示空格（仍画框，不填字）
+/// - `values`：二维数组。`""` = 有框但空白；`none` = 该格不存在，连框也不画
+///   （两行长度不同时，短的一行用它补齐）
 /// - `col-labels` / `col-header`：每列两档标签，`col-labels` 贴着表格
 /// - `row-labels` / `row-header`：每行两档标签，`row-labels` 贴着表格
 /// - `row-title` / `col-title`：轴名（如 `X=` / `Y=`），画在标签外侧
 /// - `highlight`：`(行, 列)` 数组，命中的值加下划线
 /// - `cell-text`：`("r,c": 内容)` 覆盖某格的字（临时标注如 `3+0`）
+/// - `right-labels`：表格**右侧**再加一列标签（如背包回溯的 `x_1 = 1 … x_4 = 0`）
+/// - `header-fs` / `right-fs`：第二档标签与右侧列的字号，缺省同 `label-fs`
+/// - `frame`：是否画格框。`false` 时只留字符，适合"对照两行字符"这类无框图
 /// - `close-right`：右边界竖线；`close-bottom`：下边界横线
 #let draw-matrix(pos, values,
                  col-labels: (), col-header: (), col-title: none,
@@ -104,6 +108,8 @@
                  label-gap: 0.14, tier-gap: 0.28,
                  row-gap: none, col-gap: none,
                  row-tier-gap: none, col-tier-gap: none,
+                 right-labels: (), right-gap: none,
+                 header-fs: none, right-fs: none, frame: true,
                  close-right: true, close-bottom: false, t: theme) = {
   let (x, y, w, h) = (pos.x, pos.y, pos.w, pos.h)
   // 两侧需要的留白并不相同：左侧只有"下标 + 一个字符"，
@@ -118,6 +124,10 @@
   let sw = if cell-stroke == none { t.lw-thin + t.gray } else { cell-stroke }
   let fsz = if fs == none { t.fs-sm } else { fs }
   let lsz = if label-fs == none { t.fs-sm } else { label-fs }
+  // 第二档标签（`*-header`）通常是"注释性"的，原图里比第一档小；
+  // 右侧那列同理，可以单独给字号。
+  let hsz = if header-fs == none { lsz } else { header-fs }
+  let rsz = if right-fs == none { lsz } else { right-fs }
   let hlkeys = _keys(highlight)
 
   // ---- 格子 ----
@@ -125,9 +135,11 @@
     for c in range(cols) {
       let k = str(r) + "," + str(c)
       let p = pos.corner.at(k)
-      rect(p, (rel: (w, h)), fill: fill, stroke: sw)
       let row = if r < values.len() { values.at(r) } else { () }
       let v = if type(row) == array and c < row.len() { row.at(c) } else { none }
+      // none = 这一格**不存在**（不画框）；"" = 有框但空白。
+      // 两行长度不同时（KMP 的 P 右移），补齐位就该用 none。
+      if v != none and frame { rect(p, (rel: (w, h)), fill: fill, stroke: sw) }
       let body = if k in cell-text { cell-text.at(k) } else { v }
       if body != none and body != "" {
         // 数值直接进 underline() 会报「expected content, found integer」，
@@ -150,7 +162,7 @@
   }
   for (c, lab) in col-header.enumerate() {
     if c >= cols { break }
-    content((x + c * w + w / 2, yL2), text(size: lsz, style: "italic")[#lab])
+    content((x + c * w + w / 2, yL2), text(size: hsz, style: "italic")[#lab])
   }
   if col-title != none {
     let ty = if col-header.len() > 0 { yL2 } else { yL1 }
@@ -166,13 +178,23 @@
   for (r, lab) in row-header.enumerate() {
     if r >= rows { break }
     content((x - rg - rtg, y - r * step - h / 2),
-      text(size: lsz, style: "italic")[#lab], anchor: "east")
+      text(size: hsz, style: "italic")[#lab], anchor: "east")
   }
   if row-title != none {
     // 轴名画在"角落"位置：与 row-header 同列，但落在第 0 行的 y 上。
     // 所以调用方应把 row-header 的第 0 项留空（那里本来就是角落格）。
     let tx = if row-header.len() > 0 { x - rg - rtg } else { x - rg }
     content((tx, y - h / 2), text(size: lsz)[#row-title], anchor: "east")
+  }
+
+  // ---- 右侧一列标签（图 7.11 的 x1=1 … x4=0）----
+  if right-labels.len() > 0 {
+    let qg = if right-gap == none { cg } else { right-gap }
+    for (r, lab) in right-labels.enumerate() {
+      if r >= rows { break }
+      content((x + cols * w + qg, y - r * step - h / 2),
+        text(size: rsz)[#lab], anchor: "west")
+    }
   }
 
   // ---- 封口线 ----
@@ -300,5 +322,29 @@
     let col = if "color" in n { n.color } else { c }
     content((p.at(0) + off.at(0), p.at(1) + off.at(1)),
       text(size: size2, fill: col)[#n.text], anchor: anc)
+  }
+}
+
+/// 格下（或格上）的符号标记：`√` / `×` 这类逐位判定，不带箭头。
+///
+/// 和 `draw-cursors` 的区别：游标**指向**某格并标出下标，标记只是在该格
+/// 正下方（或正上方）放一个符号。KMP 的逐位匹配图整幅都是这种标记。
+///
+/// ```typst
+/// #draw-cell-marks(pos, 1, ((0, $checkmark$), (1, $checkmark$), (2, $times$)))
+/// ```
+#let draw-cell-marks(pos, row, items, side: "below", fs: none,
+                     gap: none, color: none, t: theme) = {
+  let fsz = if fs == none { t.fs } else { fs }
+  let c = if color == none { t.text } else { color }
+  let (w, h) = (pos.w, pos.h)
+  let g = if gap == none { h * 0.5 } else { gap }
+  let yEdge = pos.y - row * (h + pos.gap)
+  let y = if side == "above" { yEdge + g } else { yEdge - h - g }
+  let anc = if side == "above" { "south" } else { "north" }
+  for it in items {
+    let col = it.at(0)
+    let sym = it.at(1)
+    content((pos.x + col * w + w / 2, y), text(size: fsz, fill: c)[#sym], anchor: anc)
   }
 }

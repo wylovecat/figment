@@ -4,6 +4,40 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.19.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+The rest of the book's table-shaped helpers, migrated onto `draw-matrix`:
+21 more figures (knapsack 7.6–7.11, KMP 9.2–9.4). Each migration was diffed
+against the previous render, and the gaps found while diffing became API.
+
+- `draw-matrix` takes `right-labels` / `right-gap` — a label column to the
+  right of the grid (the knapsack traceback's `x_1 = 1 … x_4 = 0`).
+- `draw-matrix` takes `header-fs` / `right-fs`. The second label tier is
+  annotative and is usually set smaller than the first; one `label-fs` for
+  everything was wrong in both directions (7.11 wants 6.5pt formulas beside
+  7pt indices).
+- `draw-matrix` takes `frame: false`, and `none` now means **no cell at all**
+  while `""` still means framed-and-blank. Needed wherever two rows have
+  different lengths: the KMP pattern row is padded to `S`'s width, and the
+  padding must not render as empty boxes.
+- Added `draw-cell-marks(pos, row, items, side:)` — per-cell verdict symbols
+  (`√` / `×`) with no arrow. `draw-cursors` points at a cell and labels an
+  index; this just places a glyph under it.
+
+Notes from the migrations, kept because they will bite again:
+
+- Where a source figure used a **colour-only** stroke, pass colour-only.
+  `t.lw-thin + color` renders a visibly thinner grid than CeTZ's default width,
+  and that was the entire visible difference in two of the four migrations.
+- `draw-matrix`'s `row-gap` is label clearance, not the spacing between grid
+  rows — that is `mx-cells(gap:)`. Confusing the two put a gap between the KMP
+  rows that the original did not have.
+- One helper was **deliberately left unmigrated**: the merge-sort comparison
+  rows (6.7) have no cell frames, a colon after each label, and hand-tuned
+  cursor clearance. Forcing them through `draw-matrix` pushed the cursors into
+  the row below. Not every one-off is a duplicate.
+
 ## 0.18.1
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).

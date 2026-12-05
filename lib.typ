@@ -52,8 +52,8 @@
 
 // ---- 带轴标签的表（DP 表、LCS 表、倍增表、字符串对齐表）----
 #import "src/matrix.typ": (
-  mx-cells, draw-matrix, draw-cell-arrows, draw-row-slashes, draw-cursors,
-  draw-node-notes,
+  mx-cells, draw-matrix, draw-cell-arrows, draw-row-slashes,
+  draw-cursors, draw-cell-marks, draw-node-notes,
 )
 
 // ---- 坐标轴与函数曲线 ----

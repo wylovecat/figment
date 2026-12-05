@@ -159,3 +159,49 @@
   draw-cursors(pos, 2, ((2, $j$),), side: "below", t: print-theme)
 }, length: 1cm)
 #cap[8 · 全部函数接 `t: theme`，`print-theme` 下尺寸/字重同样正确。]
+
+// ============ 9. 右侧一列标签：背包回溯的 x1..x4 ============
+// 对应书里图 7.11。
+#canvas({
+  let pos = mx-cells(5, 10, cw: 0.42, ch: 0.40)
+  let dp = (
+    (0,0,0,0,0,0,0,0,0,0),
+    (0,0,6,6,6,6,6,6,6,6),
+    (0,0,6,6,6,9,9,9,9,9),
+    (0,0,6,6,6,9,9,9,11,11),
+    (0,0,6,6,6,9,9,10,11,11),
+  )
+  draw-matrix(pos, dp,
+    col-labels: range(10).map(str),
+    highlight: ((1, 3), (2, 3), (3, 8), (4, 8)),
+    right-labels: ("", $x_1 = 1$, $x_2 = 0$, $x_3 = 1$, $x_4 = 0$),
+    right-gap: 0.14,
+  )
+  draw-cell-arrows(pos, ((3, 9, 2, 3), (2, 3, 1, 3), (1, 3, 0, 1)), color: theme.accent)
+}, length: 1cm)
+#cap[9 · `right-labels` 在表格右侧再加一列，正好放回溯出的 `x_i`；配 `draw-cell-arrows` 画出倒推路径。]
+
+// ============ 10. 逐位标记：KMP 的 √ / × ============
+// 对应书里图 9.2。P 行用空隙补齐偏移，所以两行能共用一套格坐标。
+#canvas({
+  let S = ("a","b","c","x","y","z","1","2","3")
+  let P = ("", "", "", "", "", "", "1","2","3")
+  let pos = mx-cells(2, 9, cw: 0.40, ch: 0.40, gap: 0.30)
+  draw-matrix(pos, (S, P), row-labels: ($S$, $P$), close-bottom: false)
+  draw-cell-marks(pos, 1, ((0, $checkmark$), (1, $checkmark$), (2, $checkmark$),
+                           (3, $times$)), side: "below")
+  draw-cursors(pos, 0, ((8, $i$),), side: "above")
+  draw-cursors(pos, 1, ((8, $j$),), side: "below")
+}, length: 1cm)
+#cap[10 · `draw-cell-marks` 放逐位判定（不带箭头），`draw-cursors` 放位置箭头；两者一上一下互不干扰。]
+
+// ============ 11. frame: false —— 无框字符行 ============
+// 对照两行字符时，格框反而碍事；`none` 表示"这一格不存在"。
+#canvas({
+  let pos = mx-cells(2, 6, cw: 0.46, ch: 0.34)
+  draw-matrix(pos, (
+    ("a","b","c","d","e","f"),
+    ("a","b","c",none,none,none),
+  ), row-labels: ($S_1$, $S_2$), frame: false, fs: 9pt)
+}, length: 1cm)
+#cap[11 · `frame: false` 去掉格框；`none` 连格都不占（第二行只有 3 格）。]
