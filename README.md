@@ -167,16 +167,36 @@ draw-deque-stack(pos, n, left-used:, right-used:)          // 双端栈
 
 `pivot` circles a cell (quicksort pivot), `index` adds an index row, `highlight` accepts `int` / `array` / `range`.
 
-### table — 2-D grids (DP tables, boards)
+### table — 2-D grids (boards, cell maps)
 
 ```typst
 grid-cells(rows, cols, x:, y:, cw:, ch:)   // 可直传 draw-grid()
 draw-grid(pos, rows, highlight:, header:, marks:)
+cell-map(map, colors)              // 字符串行 → 每格填什么色
+draw-cell-map(map, colors)
 draw-neighborhood(pos, dirs, s:)   // 四/八邻域
 draw-board-row(pos, states, highlight:)  // 棋盘行状态
 ```
 
-Intended for DP tables, simplex tableau, neighbourhood diagrams and board-state rows.
+Intended for cell maps (mazes, boards), simplex tableau, neighbourhood diagrams
+and board-state rows.
+
+### matrix — tables with axis labels (DP tables, LCS, doubling tables)
+
+```typst
+mx-cells(rows, cols, cw:, ch:, gap:)      // 纯布局，行 0 在最上面
+draw-matrix(pos, values, row-labels:, row-header:, col-labels:, col-header:,
+            row-title:, col-title:, highlight:, cell-text:)  // 两档轴标签
+draw-cell-arrows(pos, arrows)     // 这格的值取自那格
+draw-row-slashes(pos, pairs)      // 相邻两行之间的拼接斜线
+draw-cursors(pos, row, items, side:)  // i=0 / j=3 游标箭头
+draw-node-notes(pos, notes)       // 结点旁挂小注记
+```
+
+For figures where the grid's values matter less than the axis around it
+(row indices, the characters of `X` and `Y`, `w_i = 2, v_i = 6`) and the
+annotations over it. `gap` on `mx-cells` is the empty band between rows — needed
+whenever `draw-row-slashes` or an in-table `draw-cursors` has to draw there.
 
 ### process — 过程图
 

@@ -1,6 +1,6 @@
 [package]
 name = "figment"
-version = "0.17.0"
+version = "0.18.0"
 compiler = "0.15.0"
 repository = "https://github.com/wylovecat/figment"
 entrypoint = "lib.typ"

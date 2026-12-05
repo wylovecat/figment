@@ -50,6 +50,12 @@
   grid-cells, draw-grid, cell-map, draw-cell-map, draw-neighborhood, draw-board-row,
 )
 
+// ---- 带轴标签的表（DP 表、LCS 表、倍增表、字符串对齐表）----
+#import "src/matrix.typ": (
+  mx-cells, draw-matrix, draw-cell-arrows, draw-row-slashes, draw-cursors,
+  draw-node-notes,
+)
+
 // ---- 坐标轴与函数曲线 ----
 #import "src/plot.typ": (
   axes-map, sample-fn, draw-axes, draw-curve, draw-legend, draw-interval-bars,

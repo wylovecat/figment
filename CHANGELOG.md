@@ -4,6 +4,51 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.18.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
+From the DP chapter's tables (7.6–7.15) plus the suffix-array doubling table (9.6,
+9.7) and the merge-sort cursor rows (6.7). Twelve figures, all of the same shape:
+a grid whose *value* is the least interesting part -- what carries the meaning is
+the **axis around it** (row indices, the characters of `X` and `Y`, `w_i = 2, v_i = 6`)
+and the **annotations over it** (which cell a value came from, which cursor is where,
+which two rows get concatenated).
+
+Reused as one-offs, none of that was worth an API. Written twelve times, the row
+geometry was recomputed twelve times, and `y - r * h - h / 2` got the sign wrong
+more than once.
+
+- Added `mx-cells(rows, cols, cw:, ch:, gap:)` — pure layout for a row-major grid
+  whose row 0 is at the top. Returns `corner` / `center` keyed `"r,c"`, plus
+  `w`/`h`/`gap`/`total-w`/`total-h`. `gap` is the empty band *between* rows, for
+  figures that draw something in it.
+- Added `draw-matrix(pos, values, ...)` — the grid plus two tiers of axis labels
+  on each side (`row-labels`/`row-header`, `col-labels`/`col-header`), axis names
+  (`row-title`/`col-title`), per-cell overrides (`cell-text`), and underline
+  `highlight`. Empty string and `none` both mean "framed but blank".
+- Added `draw-cell-arrows(pos, arrows)` — "this cell's value came from that one".
+- Added `draw-row-slashes(pos, pairs)` — concatenation marks between adjacent rows,
+  drawn in the `gap` band so they cannot cross the cells.
+- Added `draw-cursors(pos, row, items, side:)` — the `i = 0` / `j = 3` arrows,
+  `"above"` pointing down and `"below"` pointing up.
+- Added `draw-node-notes(pos, notes)` — extra labels hung beside each node
+  (`key`/`text`/`at`/`anchor`). The segment-tree figure needs three things per node
+  (interval inside, subtree sum, array index) and there was no way to say that.
+- tests/api-050.typ: eight cases, each reproducing a real figure from the book.
+
+Two constraints this API makes explicit rather than silently getting wrong:
+
+- `draw-cursors` occupies roughly `h * 0.75` plus the label height. On a row that
+  has rows beneath it, the row pitch must be widened with `mx-cells(gap:)` first,
+  or the arrow lands inside the next row's cells. Rows at the top (`side: "above"`)
+  or bottom (`side: "below"`) need no gap.
+- `draw-row-slashes` needs that same `gap`: with `gap: 0` the rows are flush and the
+  diagonal has nowhere to go but through one of them.
+
+Numbers reaching `underline()` raise "expected content, found integer", so
+`draw-matrix` normalises `int`/`float` to strings before underlining and leaves
+anything already content (math, rich text) alone.
+
 ## 0.17.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged).
