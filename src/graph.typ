@@ -75,8 +75,9 @@
 /// edge-labels: pair-key(a,b) → 标注（用 (a,b) 三元组写法时自动带上）
 /// edge-class: pair-key(a,b) → "T"/"B"/"F"/"C"（DFS 边分类，自动上色并加字母）
 /// weights: pair-key(a,b) → 权值
-/// edge-styles: pair-key(a,b) → (paint:, thickness:, dash:) 单项覆盖，
-///              个别边要加粗/描灰时不必再手画一遍。
+/// edge-styles: pair-key(a,b) → (paint:, thickness:, dash:, side:) 单项覆盖，
+///              个别边要加粗/描灰时不必再手画一遍；`side: -1` 把边标注
+///              （以及 edge-class 的字母）换到另一侧，默认 `+1` 为左法线侧。
 /// label-off:   边标注离边的垂直距离（默认 0.20）。
 /// trim-r:      连边两端让出结点半径的距离。
 ///              none = 自动用 r（与结点同半径）；0 = 不缩进（画到圆心）。
@@ -103,6 +104,9 @@
     // 三个表都按无向查：边写成 (2,1) 时标注不会凭空消失
     let cls = edge-get(edge-class, a, b)
     let sty = edge-get(edge-styles, a, b, default: (:))
+    let side = if "side" in sty { sty.side } else { 1 }
+    assert(side == 1 or side == -1,
+      message: "figment: edge-styles.side must be +1 or -1, got " + str(side))
     let col = if "paint" in sty { sty.paint }
       else if cls != none { class-color.at(cls, default: t.line) }
       else { t.line }
@@ -142,8 +146,8 @@
       let dxs = pb.at(0) - pa.at(0)
       let dys = pb.at(1) - pa.at(1)
       let len = calc.sqrt(dxs * dxs + dys * dys)
-      let nx = if len > 0.001 { -dys / len * label-off } else { 0.0 }
-      let ny = if len > 0.001 { dxs / len * label-off } else { label-off + 0.02 }
+      let nx = side * (if len > 0.001 { -dys / len * label-off } else { 0.0 })
+      let ny = side * (if len > 0.001 { dxs / len * label-off } else { label-off + 0.02 })
       if lab != none {
         // 白底压线：短边上裸字必然被线穿过
         tag((mx + nx, my + ny), lab, fs: fs, fill: white, plate: white,

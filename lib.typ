@@ -3,7 +3,7 @@
 // 包入口。汇总 re-export 各模块。
 //
 // 典型用法：
-//   #import "@local/figment:0.19.1": *
+//   #import "@local/figment:0.20.0": *
 //   #canvas({
 //     let pos = binary-pos(7)          // 纯函数：算坐标（可返回值）
 //     draw-tree(pos, edges)            // 绘图：不返回值
@@ -32,11 +32,12 @@
 
 // ---- 底层图元（调用 draw.*，不返回值）----
 #import "src/prim.typ": (
-  node, point, cell, label, cross, marker, halo, bracket,
+  node, point, cell, label-at, cross, marker, halo, bracket,
   arrow, edge, poly, ortho-link,
   cell-mid, draw-ellipse,
-  tag, badge, edge-label, edge-label-pair, strike, draw-bezier-arc, right-angle,
+  tag, badge, edge-label, edge-label-pair, strike-edge, draw-bezier-arc, right-angle,
   subtree, brace, rotate-arc, stage-arrow,
+  cell-swatch, box-swatch, line-swatch, dot-swatch, legend,
 )
 
 // ---- 多阶段过程图 ----

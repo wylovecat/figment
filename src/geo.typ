@@ -126,7 +126,7 @@
 ///
 /// ```typst
 /// let k = line-intersect(l2.at(0), l2.at(1), l3.at(0), l3.at(1))
-/// if k != none { marker(k, shape: "circle"); label(k, [$k$]) }
+/// if k != none { marker(k, shape: "circle"); label-at(k, [$k$]) }
 /// ```
 #let line-intersect(a1, b1, a2, b2) = {
   let d1 = (b1.at(0) - a1.at(0), b1.at(1) - a1.at(1))

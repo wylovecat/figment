@@ -6,7 +6,7 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "prim.typ": tag, point, poly
+#import "prim.typ": tag, point, poly, legend
 
 // ---------- 纯算术 ----------
 
@@ -92,8 +92,13 @@
 }
 
 /// 图例（白底遮线）
-/// items: ((标签, 颜色), ...)
+/// items: ((标签, 颜色), ...)，只吃曲线项；新式 (swatch:, label:) 项
+/// 会委托给通用 legend()，这样两种写法在同一个名字下都能用。
 #let draw-legend(pos, items, row-h: 0.245, line-w: 0.42, fs: none, t: theme) = {
+  if items.len() > 0 and type(items.at(0)) == dictionary {
+    legend(pos, items, row-h: row-h, fs: fs, t: t, frame: true)
+    return
+  }
   let fsz = if fs == none { t.fs-sm } else { fs }
   let n = items.len()
   let box-w = 2.05

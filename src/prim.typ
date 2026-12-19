@@ -227,10 +227,14 @@
 
 /// 纯文字标注：没有底板，不压线。
 /// 与 tag() 的分工：tag 是「盖在图线上的标注」（自带白底），
-/// label 是「本就在空白处的字」（标题、说明行、轴标签）。
+/// label-at 是「本就在空白处的字」（标题、说明行、轴标签）。
 /// font 传 none 时沿用文档字体，书稿里通常传自已的正文字族。
-#let label(pos, body, fs: none, fill: none, anchor: "center",
-           font: none, weight: "regular", t: theme) = {
+///
+/// 命名带 -at 是为了不与 Typst 内建的 `label()` 冲突：`import *`
+/// 会把本包的导出全部带进作用域，旧名 `label` 会让 `#label("my-fig")`
+/// 走到这里并报「missing argument: body」。
+#let label-at(pos, body, fs: none, fill: none, anchor: "center",
+              font: none, weight: "regular", t: theme) = {
   // text(font: none) 不合法：只有真给了字族才把 font 塞进参数表
   let opts = (
     size: if fs == none { t.fs } else { fs },
@@ -258,7 +262,10 @@
 /// 权重还沿左法线让开 label-k，所以 × 与数字互不相压。
 ///
 /// at 是边参数 [0,1] 上的位置；配合 edge-label(at-t:) 错开即可。
-#let strike(a, b, at: 0.32, size: 0.055, weight: none, color: none, t: theme) = {
+///
+/// 旧名 `strike` 与 Typst 内建的删除线函数 `strike[…]` 同名，
+/// `import *` 后会把内建函数遮住；因此导出名改为 `strike-edge`。
+#let strike-edge(a, b, at: 0.32, size: 0.055, weight: none, color: none, t: theme) = {
   let p = lerp(a, b, at)
   cross(p, size: size, weight: weight, color: color, t: t)
 }
@@ -453,4 +460,114 @@
   // 必须写 draw.line —— 本文件 import draw: *，裸 line 会被 CeTZ 的版本遮蔽。
   draw.line(a, b, stroke: w + c)
   draw.line(b, d, stroke: w + c)
+}
+
+// ---------- 通用图例 ----------
+// draw-legend() 只画曲线项（一条线 + 一段文字）；书里的图例常常是
+// 「色块 + 文字」「线段 + 文字」「实心点 + 文字」混排。swatch 构造器
+// 只返回描述字典（纯函数），由 legend() 统一排版和绘制。
+
+/// 色块 swatch：填色方块（可带描边）。`w` / `h` 单位与坐标一致。
+#let cell-swatch(fill: none, stroke: none, w: 0.28, h: 0.18,
+                 radius: 0.0) = (
+  kind: "cell", fill: fill, stroke: stroke, w: w, h: h, radius: radius,
+)
+
+/// `cell-swatch` 的别名，语义更泛化（不一定是格子）。
+#let box-swatch(fill: none, stroke: none, w: 0.28, h: 0.18,
+                radius: 0.0) = cell-swatch(fill: fill, stroke: stroke,
+  w: w, h: h, radius: radius)
+
+/// 线段 swatch：图例中的「线」通常用颜色区分曲线 / 路径。
+#let line-swatch(color: none, length: 0.34, weight: none,
+                 dashed: false) = (
+  kind: "line", color: color, length: length, weight: weight, dashed: dashed,
+)
+
+/// 实心点 swatch：圆点 / 方块 / 菱形，对应 marker() 的三种形状。
+#let dot-swatch(color: none, size: 0.08, shape: "circle",
+                stroke: none) = (
+  kind: "dot", color: color, size: size, shape: shape, stroke: stroke,
+)
+
+/// 通用图例（白底可选、无边框）。`pos` 是第一行 swatch 的左侧中点，
+/// 后续行向下排。
+///
+/// `items` 的每一项是 `(swatch: …, label: …)`，其中 swatch 来自
+/// `cell-swatch` / `line-swatch` / `dot-swatch`；label 可以是任意内容。
+///
+/// ```typst
+/// #canvas({
+///   legend((0.2, 2.0), (
+///     (swatch: cell-swatch(fill: theme.fill, stroke: theme.lw-thin + theme.node),
+///      label: [看得见]),
+///     (swatch: line-swatch(color: theme.accent, dashed: true),
+///      label: [对角线]),
+///     (swatch: dot-swatch(color: theme.line),
+///      label: [可见格]),
+///   ))
+/// })
+/// ```
+///
+/// `frame: true` 会画一块白底遮线；底板宽度缺省按常见短标签估算，
+/// 需要精确宽度时给 `frame-w:`。
+#let legend(pos, items, row-h: 0.30, gap: 0.12, swatch-w: 0.34,
+            fs: none, font: none, t: theme,
+            frame: false, frame-fill: white, frame-stroke: none,
+            frame-pad: 0.12, frame-w: none) = {
+  let fsz = if fs == none { t.fs-sm } else { fs }
+  let opts = (size: fsz, fill: t.text) + _topt(font, t)
+  let content-w = if frame-w == none { swatch-w + gap + 1.6 } else { frame-w }
+  let n = items.len()
+  if n > 0 and frame {
+    let half = 0.11
+    let bottom = pos.at(1) - (n - 1) * row-h - half - frame-pad
+    let h = (n - 1) * row-h + 2 * (half + frame-pad)
+    let st = if frame-stroke == none { t.lw-thin + t.node } else { frame-stroke }
+    rect((pos.at(0) - frame-pad, bottom),
+      (rel: (content-w + 2 * frame-pad, h)),
+      fill: frame-fill, stroke: st, radius: 0.04)
+  }
+  for (i, it) in items.enumerate() {
+    let y = pos.at(1) - i * row-h
+    let x = pos.at(0)
+    let sw = if type(it) == dictionary {
+      it.at("swatch", default: none)
+    } else { none }
+    let lab = if type(it) == dictionary {
+      it.at("label", default: none)
+    } else { none }
+    if sw != none {
+      let kind = sw.at("kind", default: "line")
+      if kind in ("cell", "box") {
+        let w = sw.at("w", default: 0.28)
+        let h = sw.at("h", default: 0.18)
+        let st = sw.at("stroke", default: none)
+        rect((x, y - h / 2), (rel: (w, h)),
+          fill: sw.at("fill", default: white),
+          stroke: if st == none { t.lw-thin + t.node } else { st },
+          radius: sw.at("radius", default: 0.0))
+      } else if kind == "dot" {
+        let c = sw.at("color", default: none)
+        marker((x + swatch-w / 2, y),
+          shape: sw.at("shape", default: "circle"),
+          size: sw.at("size", default: 0.08),
+          fill: if c == none { t.line } else { c },
+          stroke: sw.at("stroke", default: none), t: t)
+      } else {
+        let c = sw.at("color", default: none)
+        let col = if c == none { t.line } else { c }
+        let wt = sw.at("weight", default: none)
+        let wgt = if wt == none { t.lw } else { wt }
+        let dashed = sw.at("dashed", default: false)
+        let st = if dashed {
+          (paint: col, thickness: wgt, dash: "dashed")
+        } else { wgt + col }
+        line((x, y), (x + sw.at("length", default: 0.34), y), stroke: st)
+      }
+    }
+    if lab != none {
+      content((x + swatch-w + gap, y), anchor: "west", text(..opts)[#lab])
+    }
+  }
 }

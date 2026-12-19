@@ -10,7 +10,7 @@ multi-stage process sequences, complexity curves, and computational geometry.
 
 ```typst
 #import "@preview/cetz:0.5.3": canvas
-#import "@preview/figment:0.19.1": *
+#import "@preview/figment:0.20.0": *
 
 #canvas({
   let pos = binary-pos(7)          // layout: returns coordinates
@@ -38,7 +38,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 ```
 
 ```typst
-#import "@local/figment:0.19.1": *
+#import "@local/figment:0.20.0": *
 ```
 
 ### From the preview namespace
@@ -46,7 +46,7 @@ typst compile --package-path packages --root . main.typ output/main.pdf
 Once published to Typst Universe, no `--package-path` is needed:
 
 ```typst
-#import "@preview/figment:0.19.1": *
+#import "@preview/figment:0.20.0": *
 ```
 
 ## Preview
@@ -83,8 +83,10 @@ Two rules keep the API predictable:
 - **Layout functions return, render functions don't.** See the next section.
 - **Nothing shadows a Typst builtin.** `line` / `rect` / `circle` / `content` / `ellipse`
   are builtin names. The package exports the `draw` namespace instead, and its own
-  ellipse is called `draw-ellipse`. Importing with `*` therefore never breaks
-  `type(x) == content` or similar checks.
+  ellipse is called `draw-ellipse`. Likewise the plain-text helper is `label-at`
+  (not `label`) and the crossed-out edge is `strike-edge` (not `strike`), so
+  `import *` never breaks `#label("my-fig")`, `#strike[lala]` or
+  `type(x) == content`.
 
 ## The one rule you must know
 
@@ -120,7 +122,10 @@ theme.cw / .ch / .dx / .dy                // 默认格宽高、层间距
 ```
 
 Override individual keys: `let t = with-theme(theme, (accent: red))`, then pass it as the `t:` argument.
-For print books use `print-theme` (black/grey, 6.2 pt figure type).
+`with-theme` asserts that every patch key exists in the base theme, so a typo
+such as `fssm:` fails loudly with `figment: unknown theme key fssm` instead of
+being silently ignored. For print books use `print-theme` (black/grey, 6.2 pt
+figure type).
 
 ### tree — layout and render trees
 
@@ -181,6 +186,17 @@ draw-graph(V, E, directed: true, edge-class: (
 ))
 ```
 
+Each `edge-styles` entry accepts `paint`, `thickness`, `dash` and `side`.
+`side` is `+1` (default, the left-normal side of `a → b`) or `-1`; use `-1`
+when a weight on the usual side would collide with another edge or label:
+
+```typst
+draw-graph(V, E, weights: (pair-key("a","b"): 3, …),
+  edge-styles: (pair-key("a","b"): (side: -1,)))
+```
+
+The edge-class letter automatically moves to the opposite side of the weight.
+
 ### array — arrays, linked lists, stacks, queues
 
 ```typst
@@ -209,15 +225,47 @@ unreadable, so give the last field room for the word (`NULL` is ≈0.59 cm at 8 
 
 ```typst
 grid-cells(rows, cols, x:, y:, cw:, ch:)   // 可直传 draw-grid()
-draw-grid(pos, rows, highlight:, header:, marks:)
-cell-map(map, colors)              // 字符串行 → 每格填什么色
-draw-cell-map(map, colors)
+draw-grid(pos, rows, highlight:, header:, marks:,
+          row-labels:, col-labels:, row-label-side:, col-label-side:)
+cell-map(map, colors)              // 字符串行 → 每格的底色与标记
+draw-cell-map(map, colors, cw:, ch:,
+              row-labels:, col-labels:, label-fs:, label-gap:)
 draw-neighborhood(pos, dirs, s:)   // 四/八邻域
 draw-board-row(pos, states, highlight:)  // 棋盘行状态
 ```
 
 Intended for cell maps (mazes, boards), simplex tableau, neighbourhood diagrams
 and board-state rows.
+
+`grid-cells()` and `draw-grid()` accept the same `row-labels` / `col-labels`
+arrays; row labels go on the left (`row-label-side: "right"` for the other
+side) and column labels above (`col-label-side: "bottom"` for below). This puts
+the 1..6 index ring around a grid or a character map without hand-computing
+`x - 0.5 * cw`:
+
+```typst
+#canvas({
+  draw-cell-map(
+    ("o..", ".o.", "..o"),
+    ("o": (fill: theme.fill, mark: "dot"), ".": theme.faint),
+    row-labels: range(1, 4).map(str),
+    col-labels: range(1, 4).map(str),
+  )
+})
+```
+
+`draw-cell-map` now falls back to `theme.cw` exactly like `draw-grid` (so the
+two no longer silently disagree between 0.34 and 0.66). `ch` defaults to `cw`.
+The map is validated first: every row must be a string of the same length,
+otherwise compilation stops with e.g. `figment: cell map row 1 has 1 chars,
+expected 3`. (Row numbers in that message are 0-based, matching `cell-map`'s
+`row` field.)
+
+`cell-map` values may be either a colour or a dictionary
+`(fill: …, mark: "dot")`; `mark` accepts `"dot"` / `"circle"`, `"square"`,
+`"diamond"`, `"cross"` / `"x"`, or any content such as `[√]`, and optionally
+`mark-color` / `mark-size` / `mark-shape`. `draw-cell-map` draws the mark at the
+cell centre, so a single character map expresses both background and marker.
 
 ### matrix — tables with axis labels (DP tables, LCS, doubling tables)
 
@@ -295,11 +343,15 @@ sample-fn(fn, domain-x, domain-y, span-x, span-y)  // 采样（超界自动截�
 
 draw-axes(pos, w, h, x-max:, y-max:, x-label:, y-label:)
 draw-curve(pts, color, dashed:)
-draw-legend(pos, items)
+draw-legend(pos, items)             // 曲线图例：((标签, 颜色), …)；也接受新式 swatch 项
 draw-plot-point(p, label:, off:)
 draw-line-through(a, b, extend:, dashed:)   // 切线 / 可行域边界
 draw-interval-bars(items, unit:, clash-size:)  // 每行一条横条，可从右端打 × 标冲突
 ```
+
+For mixed legends (a filled swatch, a line, a dot) use the generic `legend()`
+from the primitives section (or pass the same `(swatch:, label:)` items to
+`draw-legend`, which delegates to it).
 
 `draw-interval-bars` takes `(标签, 开始, 结束, 是否冲突)` rows — the interval
 scheduling / greedy-scheduling figure. Writing it by hand re-derives the same
@@ -361,9 +413,9 @@ node(pos, label, r:, fill:, stroke-color:, font:)   cell(pos, w, h, label:, fill
 cell-mid(pos, w, h, dir)      // 格子四边中点；dir 接受 "n"/"s"/"e"/"w" 与 "u"/"d"/"l"/"r"
 draw-ellipse(center, rx, ry, fill:)   // CeTZ 没有 ellipse，这里补上（四段 bezier）
 arrow(a, b, scale:)   edge(a, b)   poly(..pts, scale:)   ortho-link(a, b)
-label(pos, body, fs:, fill:, anchor:, font:)   // 纯文字，无底板
+label-at(pos, body, fs:, fill:, anchor:, font:)   // 纯文字，无底板（原 label，避开内建名）
 tag(pos, body, anchor:, fill:, color:, stroke:)
-strike(a, b, at:, size:)   // 在边上打 ×：该边被否决
+strike-edge(a, b, at:, size:)   // 在边上打 ×：该边被否决（原 strike，避开内建名）
 edge-label-pair(a, b, left, right, k:, at-t:)  // 边的两侧各一个标注
 badge(pos, body, dir:)   edge-label(a, b, body, off:, k:)   // k = 沿左法线让开的距离
 subtree(pos, label, dashed:)   brace(a, b, label:)   bracket(x1, x2, y, label:)
@@ -374,6 +426,27 @@ marker(p, shape:, size:, fill:)  // 实心/空心 圆、方块、菱形
 point(p, r:, color:)  // 实心小点（原 dot：与数学里的 dot 符号同名，0.3.0 改名）
 right-angle(corner, one, two, size:)  // 直角小方块：垂直 / 正交标记
 draw-bezier-arc(left, cw, base, from-i, to-i, drop:)  // 两格之间的跨格弧
+cell-swatch / box-swatch(fill:, stroke:, w:, h:)   // 色块图例项
+line-swatch(color:, length:, weight:, dashed:)  // 线段图例项
+dot-swatch(color:, size:, shape:)   // 实心点图例项
+legend(pos, ((swatch: cell-swatch(…), label: […] ), …))  // 通用图例
+```
+
+`label-at` and `strike-edge` keep the old behaviour but are renamed so that
+`import *` does not shadow Typst's built-in `label()` / `strike[…]`. The
+generic `legend` lays out `(swatch:, label:)` rows from `pos` downward and can
+draw a white plate with `frame: true` (add `frame-w:` for a precise width). The
+three swatch constructors are pure descriptors:
+
+```typst
+#canvas({
+  legend((0.2, 2.0), (
+    (swatch: cell-swatch(fill: theme.fill, stroke: theme.lw-thin + theme.node),
+     label: [看得见]),
+    (swatch: line-swatch(color: theme.accent, dashed: true), label: [对角线]),
+    (swatch: dot-swatch(color: theme.line), label: [可见格]),
+  ), frame: true)
+})
 ```
 
 `bracket` is the scalar form of `brace` — give it two x's and a height instead of
@@ -468,9 +541,21 @@ left half outside the figure silently shifts the whole drawing right and crops
 the left edge, because the bounding box grew to the left of the intended origin.
 Keep labels inside, or pass `anchor: "west"` on left-edge annotations.
 
-`theme.with-theme(base, patch)` is plain dictionary addition: a misspelled key
-(`fs-sm` written as `fssm`) is accepted and ignored. Check the rendered figure,
-not the source.
+When labels sit on the outer edge (a `north`-anchored column header, a
+`south`-anchored caption row), the canvas bbox ends exactly at the text, so the
+figure caption or surrounding body text can touch it. Give the canvas breathing
+room with CeTZ's own padding instead of wrapping the whole figure in `pad`:
+
+```typst
+#canvas(padding: (top: 5pt, bottom: 6pt), {
+  // 图的内容；外沿标注不再贴住边界
+})
+```
+
+`theme.with-theme(base, patch)` asserts that every key in `patch` already
+exists in `base`, so a misspelled key (`fs-sm` written as `fssm`) now fails at
+compile time with `figment: unknown theme key fssm` instead of being accepted
+and ignored. Check the rendered figure only for layout, not for typos.
 
 `dict.map(f)` passes **values only** — `pos.map((k, v) => …)` fails with
 `missing argument: v`; write `pos.map(v => …)` or loop over `pos.pairs()`.
@@ -513,4 +598,3 @@ or plain arrays when the distinction matters.
 - `convex-hull` sorts with `key:`, which is fine at textbook scale but not for 10⁴+ points.
 - `tag(fill:)` puts a **plate** behind the text (to hide a line crossing it); use `color:`
   to change the text colour. These were the same parameter before 0.1.0 and that was a bug.
-

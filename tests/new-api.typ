@@ -30,7 +30,7 @@
 // ---- 0.3.0 新增：面板 / 纯文字 / 叉号 / 路径 / 填充椭圆 / 边样式 ----
 #canvas({
   panel((0.0, 0.0), 5.6, 3.6, title: [带题头的面板])
-  label((0.3, 0.5), [label 无底板文字], fs: 7pt, fill: theme.gray, anchor: "west")
+  label-at((0.3, 0.5), [label-at 无底板文字], fs: 7pt, fill: theme.gray, anchor: "west")
   let pos = circle-pos(4, r: 1.0, cx: 2.0, cy: 2.1, base: 1)
   draw-graph(pos, (("1","2"),("2","3"),("3","4"),("4","1"),("2","4")),
     edge-styles: (pair-key("2","4"): (paint: theme.accent, thickness: 1.4pt)))

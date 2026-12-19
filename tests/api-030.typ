@@ -65,5 +65,5 @@
   bracket(3.0, 4.6, 1.0, above: 0.3, label: [区间])
   // chain-pos：长度成比例
   let ch = chain-pos((5.6, 1.0), (("A", 0), ("B", 0.8), ("C", 1.6), ("D", 0.8)), ang: 0deg)
-  for (k, p) in ch { point(p, r: 0.06); label((p.at(0), p.at(1) - 0.3), k, fs: 7pt) }
+  for (k, p) in ch { point(p, r: 0.06); label-at((p.at(0), p.at(1) - 0.3), k, fs: 7pt) }
 })

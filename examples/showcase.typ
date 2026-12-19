@@ -3,7 +3,7 @@
 // 在包目录内编译（示例文案是中文，需要机器上装有中文字体）：
 //   typst compile --root . examples/showcase.typ "docs/preview-{p}.png"
 // 在引用本包的项目里：
-//   #import "@preview/figment:0.19.1": *
+//   #import "@preview/figment:0.20.0": *
 #import "../lib.typ": *
 
 #set page(width: 17cm, height: 26cm, margin: 0.7cm)
@@ -177,7 +177,7 @@
 // ---------- 14. 面板 + 纯文字 + 叉号 + 路径高亮 ----------
 #canvas({
   panel((0.0, 0.0), 5.8, 3.7, title: [带题头的面板])
-  label((0.3, 0.45), [label：不压线的纯文字], fs: 7pt, fill: theme.gray, anchor: "west")
+  label-at((0.3, 0.45), [label-at：不压线的纯文字], fs: 7pt, fill: theme.gray, anchor: "west")
   let pos = circle-pos(4, r: 0.92, cx: 3.3, cy: 1.75, base: 1)
   draw-graph(pos, (("1","2"),("2","3"),("3","4"),("4","1"),("2","4")),
     edge-styles: (pair-key("2","4"): (paint: theme.gray, dash: "dashed")))

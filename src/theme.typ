@@ -33,8 +33,16 @@
   arrow-scale: 1.45,
 )
 
-// 允许整体替换主题（返回新字典，不改全局）
-#let with-theme(base, patch) = base + patch
+// 允许整体替换主题（返回新字典，不改全局）。
+// patch 里出现 base 没有的键时直接断言：拼错一个 fssm 本来会静默无效，
+// 图照样能编，只有肉眼比对才发现字号没变。
+#let with-theme(base, patch) = {
+  for (k, v) in patch {
+    assert(k in base,
+      message: "figment: unknown theme key " + str(k))
+  }
+  base + patch
+}
 
 /// 技术书黑白主题：深灰线条、浅灰填充、红色强调。
 #let print-theme = theme + (
@@ -59,4 +67,3 @@
   dy: 0.62,
   arrow-scale: 0.85,
 )
-

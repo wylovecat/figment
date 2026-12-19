@@ -4,6 +4,68 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.20.0
+
+Requires Typst 0.15 and CeTZ 0.5.3 (unchanged). Fixes from two real lecture-note
+figures: a weighted 3-cycle drawn with `draw-graph` and a 6×6 visibility matrix
+drawn with `draw-cell-map`.
+
+### Breaking
+
+- **`label` is now `label-at` and `strike` is now `strike-edge`.** Both old
+  names shadowed Typst builtins under `import *`: `#label("my-fig")` resolved to
+  figment's `label(pos, body, …)` and failed with `missing argument: body`, and
+  `#strike[lala]` resolved to figment's `strike(a, b, …)` and failed with
+  `missing argument: b`. The README's "nothing shadows a Typst builtin" rule is
+  now true for these two as well. All in-repo call sites, tests and examples were
+  renamed.
+
+### Fixed
+
+- `with-theme(base, patch)` now asserts that every patch key exists in `base`.
+  A typo such as `(fssm: 9pt)` used to compile and change nothing; it now fails
+  with `figment: unknown theme key fssm`.
+- `draw-cell-map` now falls back to `theme.cw` when `cw:` is omitted, matching
+  `draw-grid` (the two defaults were 0.34 and 0.66). `ch` still defaults to `cw`.
+- `cell-map` and `draw-cell-map` validate that every row is a string of the same
+  length. The error names the offending 0-based row and expected width, e.g.
+  `figment: cell map row 1 has 1 chars, expected 3`, instead of silently
+  dropping the missing cells.
+- `draw-grid(grid-cells(…))` used the top row's corner as if it were the grid's
+  bottom-left, placing the table `(rows-1)·ch` too high and disagreeing with
+  `grid-cells().centers`. It now normalizes both forms to the same origin;
+  `draw-grid((x, y), …)` is unchanged.
+- `draw-graph` labels on the wrong side can now be flipped without dropping
+  `weights:`: `edge-styles` entries accept `side: +1 / -1`. The default is `+1`
+  (left-normal side); `-1` flips both the edge label and the edge-class letter.
+
+### Added
+
+- `draw-grid` and `draw-cell-map` accept `row-labels:` / `col-labels:` plus
+  `row-label-side:` (`"left"` / `"right"`), `col-label-side:` (`"bottom"` /
+  `"top"`), `label-fs:`, `label-color:`, `label-gap:` and `font:`. Row/column
+  indexes sit just outside the cells and participate in the canvas bbox, so the
+  "numbers around a grid" no longer need hand-computed coordinates.
+- `cell-map` values can be dictionaries: `("o": (fill: theme.fill, mark: "dot"))`.
+  `mark` accepts `"dot"` / `"circle"`, `"square"`, `"diamond"`, `"cross"` / `"x"`,
+  or arbitrary content, with optional `mark-color`, `mark-size`, `mark-shape`.
+  `cell-map` returns `fill` / `mark` / `mark-color` / `mark-size` / `mark-shape` fields and
+  `draw-cell-map` renders the marks at cell centres, so one character map can
+  express both background and marker.
+- Added a general `legend(pos, items)` for mixed legends whose items are
+  `(swatch: …, label: …)`, plus pure swatch constructors `cell-swatch` /
+  `box-swatch`, `line-swatch` and `dot-swatch` for filled boxes, line segments
+  and solid markers. `legend(frame: true)` draws a white plate (optional
+  `frame-w:`); the existing curve-only `draw-legend` still accepts its old
+  `((label, color), …)` rows and now delegates new-style swatch rows to
+  `legend`.
+- README: the "canvas grows to hold whatever you draw" section now documents
+  CeTZ's `canvas(padding: (top: …, bottom: …))` for outer-edge labels, and the
+  theme section explains the new `with-theme` key check.
+- `tests/api-060.typ` covers the feedback items, and `tests/expect-fail/` plus
+  `tests/run.sh` verify that the unknown-theme-key and short-map-row cases fail
+  with the intended messages.
+
 ## 0.19.1
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged). Fixes the published previews and
