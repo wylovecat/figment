@@ -6,7 +6,7 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "prim.typ": tag, point, poly, legend
+#import "prim.typ": tag, point, poly, legend, text-opts
 
 // ---------- 纯算术 ----------
 
@@ -62,19 +62,19 @@
     let xv = x-max * i / x-ticks
     let xp = x0 + w * i / x-ticks
     line((xp, y0), (xp, y0 - 0.07), stroke: t.lw + t.line)
-    content((xp, y0 - 0.28), text(size: fsz, fill: t.text)[#xv])
+    content((xp, y0 - 0.28), text(..((size: fsz, fill: t.text) + text-opts(none, t)))[#xv])
   }
   for i in if y-ticks > 0 { range(y-ticks + 1) } else { () } {
     let yv = y-max * i / y-ticks
     let yp = y0 + h * i / y-ticks
     line((x0, yp), (x0 - 0.07, yp), stroke: t.lw + t.line)
-    content((x0 - 0.22, yp), anchor: "east", text(size: fsz, fill: t.text)[#yv])
+    content((x0 - 0.22, yp), anchor: "east", text(..((size: fsz, fill: t.text) + text-opts(none, t)))[#yv])
   }
   if x-label != none {
-    content((x0 + w / 2, y0 - 0.62), text(size: t.fs, fill: t.text)[#x-label])
+    content((x0 + w / 2, y0 - 0.62), text(..((size: t.fs, fill: t.text) + text-opts(none, t)))[#x-label])
   }
   if y-label != none {
-    content((x0 - 0.72, y0 + h / 2), text(size: t.fs, fill: t.text)[#y-label])
+    content((x0 - 0.72, y0 + h / 2), text(..((size: t.fs, fill: t.text) + text-opts(none, t)))[#y-label])
   }
 }
 
@@ -110,7 +110,7 @@
     let y = pos.at(1) - i * row-h
     line((pos.at(0), y), (pos.at(0) + line-w, y), stroke: t.lw + col)
     content((pos.at(0) + line-w + 0.10, y), anchor: "west",
-      text(size: fsz, fill: t.text)[#lab])
+      text(..((size: fsz, fill: t.text) + text-opts(none, t)))[#lab])
   }
 }
 
@@ -120,7 +120,7 @@
   point(p, r: r, color: c, t: t)
   if label != none {
     content((p.at(0) + off.at(0), p.at(1) + off.at(1)),
-      text(size: t.fs, fill: t.text, weight: "medium")[#label])
+      text(..((size: t.fs, fill: t.text, weight: "medium") + text-opts(none, t)))[#label])
   }
 }
 
@@ -176,7 +176,7 @@
     let yb = y + (items.len() - 1 - i) * row-h
     // 标签放在条的左前方
     draw.content((x + start * unit - 0.18, yb + bar-h / 2),
-      anchor: "east", text(size: fsz, [#label]))
+      anchor: "east", text(..((size: fsz) + text-opts(none, t)), [#label]))
     draw.rect((x + start * unit, yb), (x + end * unit, yb + bar-h),
       fill: color, stroke: none)
     if clash {

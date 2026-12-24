@@ -129,6 +129,11 @@ such as `fssm:` fails loudly with `figment: unknown theme key fssm` instead of
 being silently ignored. For print books use `print-theme` (black/grey, 6.2 pt
 figure type).
 
+`theme.font` is applied through `text-opts` by every built-in text-bearing
+helper (`node`, `cell`, `box-node`, `process-box`, `draw-array`, `draw-matrix`,
+axis labels, captions, …). With the default `font: none` the document font is
+kept, so set a CJK-capable family here when the document font is Latin-only.
+
 ### tree — layout and render trees
 
 ```typst

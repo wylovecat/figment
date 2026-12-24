@@ -11,7 +11,7 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "prim.typ": arrow, tag
+#import "prim.typ": arrow, tag, text-opts
 
 // ---------- 纯算术 ----------
 
@@ -148,7 +148,7 @@
           str(body)
         } else { body }
         let shown = if k in hlkeys { underline(as-content) } else { as-content }
-        content((p.at(0) + w / 2, p.at(1) + h / 2), text(size: fsz)[#shown])
+        content((p.at(0) + w / 2, p.at(1) + h / 2), text(..((size: fsz) + text-opts(none, t)))[#shown])
       }
     }
   }
@@ -158,33 +158,33 @@
   let y-l2 = y + cg + ctg
   for (c, lab) in col-labels.enumerate() {
     if c >= cols { break }
-    content((x + c * w + w / 2, y-l1), text(size: lsz)[#lab])
+    content((x + c * w + w / 2, y-l1), text(..((size: lsz) + text-opts(none, t)))[#lab])
   }
   for (c, lab) in col-header.enumerate() {
     if c >= cols { break }
-    content((x + c * w + w / 2, y-l2), text(size: hsz, style: "italic")[#lab])
+    content((x + c * w + w / 2, y-l2), text(..((size: hsz, style: "italic") + text-opts(none, t)))[#lab])
   }
   if col-title != none {
     let ty = if col-header.len() > 0 { y-l2 } else { y-l1 }
-    content((x - rg, ty), text(size: lsz)[#col-title], anchor: "east")
+    content((x - rg, ty), text(..((size: lsz) + text-opts(none, t)))[#col-title], anchor: "east")
   }
 
   // ---- 行标签（表格左侧两档）----
   for (r, lab) in row-labels.enumerate() {
     if r >= rows { break }
     content((x - rg, y - r * step - h / 2),
-      text(size: lsz)[#lab], anchor: "east")
+      text(..((size: lsz) + text-opts(none, t)))[#lab], anchor: "east")
   }
   for (r, lab) in row-header.enumerate() {
     if r >= rows { break }
     content((x - rg - rtg, y - r * step - h / 2),
-      text(size: hsz, style: "italic")[#lab], anchor: "east")
+      text(..((size: hsz, style: "italic") + text-opts(none, t)))[#lab], anchor: "east")
   }
   if row-title != none {
     // 轴名画在"角落"位置：与 row-header 同列，但落在第 0 行的 y 上。
     // 所以调用方应把 row-header 的第 0 项留空（那里本来就是角落格）。
     let tx = if row-header.len() > 0 { x - rg - rtg } else { x - rg }
-    content((tx, y - h / 2), text(size: lsz)[#row-title], anchor: "east")
+    content((tx, y - h / 2), text(..((size: lsz) + text-opts(none, t)))[#row-title], anchor: "east")
   }
 
   // ---- 右侧一列标签（图 7.11 的 x1=1 … x4=0）----
@@ -193,7 +193,7 @@
     for (r, lab) in right-labels.enumerate() {
       if r >= rows { break }
       content((x + cols * w + qg, y - r * step - h / 2),
-        text(size: rsz)[#lab], anchor: "west")
+        text(..((size: rsz) + text-opts(none, t)))[#lab], anchor: "west")
     }
   }
 
@@ -282,13 +282,13 @@
       // 从上方往下指
       line((cx, y-edge + a + 0.10), (cx, y-edge + 0.04), stroke: t.lw-thin + c)
       arrow((cx, y-edge + a * 0.35), (cx, y-edge + 0.05), color: c, t: t)
-      content((cx, y-edge + a + 0.14), text(size: fsz)[#lab], anchor: "south")
+      content((cx, y-edge + a + 0.14), text(..((size: fsz) + text-opts(none, t)))[#lab], anchor: "south")
     } else {
       // 从下方往上指
       let yb = y-edge - h
       line((cx, yb - a - 0.10), (cx, yb - 0.04), stroke: t.lw-thin + c)
       arrow((cx, yb - a * 0.35), (cx, yb - 0.05), color: c, t: t)
-      content((cx, yb - a - 0.14), text(size: fsz)[#lab], anchor: "north")
+      content((cx, yb - a - 0.14), text(..((size: fsz) + text-opts(none, t)))[#lab], anchor: "north")
     }
   }
 }
@@ -321,7 +321,7 @@
     let size2 = if "fs" in n { n.fs } else { fsz }
     let col = if "color" in n { n.color } else { c }
     content((p.at(0) + off.at(0), p.at(1) + off.at(1)),
-      text(size: size2, fill: col)[#n.text], anchor: anc)
+      text(..((size: size2, fill: col) + text-opts(none, t)))[#n.text], anchor: anc)
   }
 }
 
@@ -345,6 +345,6 @@
   for it in items {
     let col = it.at(0)
     let sym = it.at(1)
-    content((pos.x + col * w + w / 2, y), text(size: fsz, fill: c)[#sym], anchor: anc)
+    content((pos.x + col * w + w / 2, y), text(..((size: fsz, fill: c) + text-opts(none, t)))[#sym], anchor: anc)
   }
 }

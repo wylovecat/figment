@@ -4,6 +4,20 @@ All notable changes to this package are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `theme.font` now reaches every built-in text label, not only `node` / `cell` /
+  `tag` / `label-at`. `box-node`, `process-box`, `panel`, `cylinder`,
+  `partition-bar`, `fraction-table`, `brace`, `draw-array`, `draw-records`,
+  `draw-stack`, `draw-queue`, `draw-points`, `draw-halfplane-lines`, `draw-graph`,
+  `draw-arc` labels, `draw-matrix` labels/headers/notes/marks, plot labels,
+  `state-strip` captions, `draw-cell-map` marks, `draw-heap`, `tree-chain` and
+  others now add `text-opts(none, t)` to their `text(...)`
+  calls, matching the existing `tag` / `label-at` behaviour. A `theme.font` of
+  `none` still falls back to the document font as before.
+
 ## 0.20.0
 
 Requires Typst 0.15 and CeTZ 0.5.3 (unchanged). Fixes from two real lecture-note

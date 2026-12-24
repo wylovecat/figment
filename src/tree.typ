@@ -11,7 +11,7 @@
 #import draw: *
 #import "theme.typ": theme
 #import "util.typ": depth-of, pair-key, edge-get
-#import "prim.typ": node, edge, arrow, tag, badge, subtree, ortho-link, edge-label
+#import "prim.typ": node, edge, arrow, tag, badge, subtree, ortho-link, edge-label, text-opts
 
 // ============================================================
 // 布局（纯函数，可返回值）
@@ -170,7 +170,7 @@
   let labs = (:)
   for i in range(n) {
     let v = if labels == auto { values.at(i) } else { labels.at(i) }
-    labs.insert(str(i + 1), text(size: if fs == none { t.fs-sm } else { fs })[#v])
+    labs.insert(str(i + 1), text(..((size: if fs == none { t.fs-sm } else { fs }) + text-opts(none, t)))[#v])
   }
   let fills = (:)
   for i in highlight { fills.insert(str(i), t.current) }
@@ -248,7 +248,7 @@
     }
     for (k, p) in pos {
       circle(p, radius: r, fill: fills.at(k, default: white), stroke: t.lw + t.gray)
-      content(p, text(size: fsz)[$#k$])
+      content(p, text(..((size: fsz) + text-opts(none, t)))[$#k$])
     }
   }
   // 相邻两棵之间的箭头与标注
@@ -264,7 +264,7 @@
     }
     arrow((x0, mid-y), (x1, mid-y), t: t)
     if i < labels.len() and labels.at(i) != none {
-      content(((x0 + x1) / 2, mid-y + 0.26), text(size: fsz, labels.at(i)))
+      content(((x0 + x1) / 2, mid-y + 0.26), text(..((size: fsz) + text-opts(none, t)), labels.at(i)))
     }
   }
 }

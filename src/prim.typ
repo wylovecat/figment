@@ -357,7 +357,7 @@
   line((x2, y2), (x2, y2 + sgn * above), stroke: t.lw-thin + c)
   if label != none {
     content(((x1 + x2) / 2, (y1 + y2) / 2 + sgn * (above + label-gap)),
-      text(size: if fs == none { t.fs-sm } else { fs }, fill: c)[#label])
+      text(..((size: if fs == none { t.fs-sm } else { fs }, fill: c) + text-opts(none, t)))[#label])
   }
 }
 

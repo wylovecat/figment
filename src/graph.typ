@@ -7,7 +7,7 @@
 #import draw: *
 #import "theme.typ": theme
 #import "util.typ": pair-key, trim, at-perp, edge-get
-#import "prim.typ": node, edge, arrow, tag, point, poly
+#import "prim.typ": node, edge, arrow, tag, point, poly, text-opts
 
 // ============================================================
 // 布局（纯函数）
@@ -155,7 +155,7 @@
       }
       if cls != none {
         content((mx - nx * 1.6, my - ny * 1.6),
-          text(size: t.fs, fill: col, weight: "bold")[#cls])
+          text(..((size: t.fs, fill: col, weight: "bold") + text-opts(none, t)))[#cls])
       }
     }
   }
@@ -227,7 +227,7 @@
       (off.at(0) + label-off, off.at(1))
     }
     content((mid.at(0) + lo.at(0), mid.at(1) + lo.at(1)),
-      text(size: t.fs, fill: t.text, weight: "medium")[#label])
+      text(..((size: t.fs, fill: t.text, weight: "medium") + text-opts(none, t)))[#label])
   }
 }
 

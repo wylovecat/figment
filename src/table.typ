@@ -108,7 +108,7 @@
   } else if mark in ("cross", "x", "×") {
     cross(center, size: s * 1.6, color: c, t: t)
   } else if type(mark) == str {
-    content(center, text(size: t.fs, fill: t.text)[#mark])
+    content(center, text(..((size: t.fs, fill: t.text) + text-opts(none, t)))[#mark])
   } else {
     content(center, mark)
   }
@@ -277,11 +277,11 @@
       let v = if type(row) == array and c < row.len() { row.at(c) } else { none }
       if v != none {
         content((x + cw-actual / 2, y + h / 2),
-          text(size: fsz, fill: t.text,
-            weight: if header and r == 0 { "bold" } else { "regular" })[#v])
+          text(..((size: fsz, fill: t.text,
+            weight: if header and r == 0 { "bold" } else { "regular" }) + text-opts(none, t)))[#v])
       }
       if k in marks {
-        content((x + cw-actual / 2, y + h / 2), text(size: fsz, fill: t.accent)[#marks.at(k)])
+        content((x + cw-actual / 2, y + h / 2), text(..((size: fsz, fill: t.accent) + text-opts(none, t)))[#marks.at(k)])
       }
     }
   }

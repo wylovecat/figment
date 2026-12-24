@@ -11,7 +11,7 @@
 #import draw: *
 #import "theme.typ": theme
 #import "util.typ": as-indices, seq-starts
-#import "prim.typ": cell, node, arrow, edge, tag, poly, ortho-link, point
+#import "prim.typ": cell, node, arrow, edge, tag, poly, ortho-link, point, text-opts
 
 // ============================================================
 // 纯算术（可返回值）
@@ -62,7 +62,7 @@
       stroke: (if stroke == none { t.lw } else { stroke }) + t.node)
     if v != none {
       content((x + w / 2, pos.at(1) + h / 2),
-        text(size: fsz, fill: t.text)[#v])
+        text(..((size: fsz, fill: t.text) + text-opts(none, t)))[#v])
     }
     if pivot != none and i == pivot {
       circle((x + w / 2, pos.at(1) + h / 2), radius: calc.min(w, h) * 0.33,
@@ -80,7 +80,7 @@
     }
     for (i, lab) in labels.enumerate() {
       content((index-x + pos.at(0) + i * w + w / 2, pos.at(1) - 0.26),
-        text(size: t.fs-sm, fill: t.gray)[#lab])
+        text(..((size: t.fs-sm, fill: t.gray) + text-opts(none, t)))[#lab])
     }
   }
 }
@@ -117,7 +117,7 @@
       let v = if i < rec.len() { rec.at(i) } else { none }
       if v != none {
         content((acc + ws.at(i) / 2, y0 + h / 2),
-          text(size: fsz, fill: t.text)[#v])
+          text(..((size: fsz, fill: t.text) + text-opts(none, t)))[#v])
       }
       acc += ws.at(i)
     }
@@ -131,17 +131,17 @@
         // 这里按实测宽度等比缩小字号，任何域宽下都不出格。
         // 坐标是画布单位、measure 得到的是绝对长度，用 ctx.length 换算。
         draw.get-ctx(ctx => {
-          let probe = measure(text(size: fsz * 0.86)[#terminator]).width
+          let probe = measure(text(..((size: fsz * 0.86) + text-opts(none, t)))[#terminator]).width
           let avail = (lastw - 2 * terminator-pad) * ctx.length
           let k = if probe > avail and probe > 0pt { avail / probe } else { 1 }
           content((lx + lastw / 2, y0 + h / 2),
-            text(size: fsz * 0.86 * k, fill: t.text)[#terminator])
+            text(..((size: fsz * 0.86 * k, fill: t.text) + text-opts(none, t)))[#terminator])
         })
       } else {
         line((lx + 0.10, y0 + 0.10), (lx + lastw - 0.10, y0 + h - 0.10),
           stroke: t.lw-thin + t.gray)
         content((x0 + bw + 0.06, y0 + h / 2), anchor: "west",
-          text(size: fsz * 0.86, fill: t.gray)[#terminator])
+          text(..((size: fsz * 0.86, fill: t.gray) + text-opts(none, t)))[#terminator])
       }
     }
     // 记录之间的 next 指针
@@ -160,7 +160,8 @@
   let n = items.len()
   for (i, v) in items.enumerate() {
     rect((x, y + i * h), (rel: (w, h)), fill: fill, stroke: t.lw + t.node)
-    content((x + w / 2, y + i * h + h / 2), text(size: t.fs, fill: t.text)[#v])
+    content((x + w / 2, y + i * h + h / 2),
+      text(..((size: t.fs, fill: t.text) + text-opts(none, t)))[#v])
   }
   let top = y + n * h
   // 侧壁向上延伸（开口）
@@ -183,7 +184,8 @@
   let total = n * cw
   for (i, v) in items.enumerate() {
     rect((x + i * cw, y), (rel: (cw, ch)), fill: fill, stroke: t.lw + t.node)
-    content((x + i * cw + cw / 2, y + ch / 2), text(size: t.fs, fill: t.text)[#v])
+    content((x + i * cw + cw / 2, y + ch / 2),
+      text(..((size: t.fs, fill: t.text) + text-opts(none, t)))[#v])
   }
   if label-front != none {
     tag((x + cw / 2, y + ch + 0.42), label-front, t: t)

@@ -25,10 +25,10 @@
   }
   rect((x, y), (rel: (w, h)), radius: radius, fill: fill, stroke: st)
   if title != none {
-    content((x + w / 2, y + h - title-dy), text(
+    content((x + w / 2, y + h - title-dy), text(..((
       size: if title-fs == none { t.fs } else { title-fs },
       fill: t.text,
-    )[#title])
+    ) + text-opts(none, t)))[#title])
   }
 }
 
@@ -45,7 +45,8 @@
   line(..pts, stroke: t.lw + t.line)
   draw-ellipse((x + w / 2, y + h), w / 2, ry, t: t)
   if label != none {
-    content((x + w / 2, y + h * 0.55), text(size: size, fill: t.text)[#label])
+    content((x + w / 2, y + h * 0.55),
+      text(..((size: size, fill: t.text) + text-opts(none, t)))[#label])
   }
 }
 
@@ -68,8 +69,8 @@
   draw.rect((x, y), (rel: (w, h)), radius: r, fill: fill,
     stroke: (if stroke == none { t.lw } else { stroke }) + t.node)
   if label != none {
-    content((x + w / 2, y + h / 2), text(
-      size: if fs == none { t.fs } else { fs }, fill: t.text)[#label])
+    content((x + w / 2, y + h / 2), text(..((
+      size: if fs == none { t.fs } else { fs }, fill: t.text) + text-opts(none, t)))[#label])
   }
 }
 
@@ -78,7 +79,7 @@
   cell(pos, w, h, fill: fill, t: t)
   if label != none {
     content((pos.at(0) + w / 2, pos.at(1) + h / 2),
-      text(size: size, fill: t.text)[#label])
+      text(..((size: size, fill: t.text) + text-opts(none, t)))[#label])
   }
 }
 
@@ -123,7 +124,8 @@
   for (w, label) in segments {
     rect((x, y0), (rel: (w, h)), fill: white, stroke: 0.7pt + t.line)
     if label != none {
-      content((x + w / 2, y0 + h / 2), text(size: fs, fill: t.text)[#label])
+      content((x + w / 2, y0 + h / 2),
+        text(..((size: fs, fill: t.text) + text-opts(none, t)))[#label])
     }
     x += w
   }
@@ -131,7 +133,8 @@
     let mx = x0 + fx * total
     arrow((mx, y0 - 0.03), (mx, y0 - 0.42), t: t)
     if label != none {
-      content((mx, y0 - 0.60), text(size: fs * 0.95, fill: t.text)[#label])
+      content((mx, y0 - 0.60),
+        text(..((size: fs * 0.95, fill: t.text) + text-opts(none, t)))[#label])
     }
   }
 }
@@ -151,8 +154,10 @@
     }
     let a = if i < top.len() { top.at(i) } else { none }
     let b = if i < bottom.len() { bottom.at(i) } else { none }
-    if a != none { content((acc + w / 2, y + h * 0.72), text(size: fs, fill: t.text)[#a]) }
-    if b != none { content((acc + w / 2, y + h * 0.27), text(size: fs, fill: t.text)[#b]) }
+    if a != none { content((acc + w / 2, y + h * 0.72),
+      text(..((size: fs, fill: t.text) + text-opts(none, t)))[#a]) }
+    if b != none { content((acc + w / 2, y + h * 0.27),
+      text(..((size: fs, fill: t.text) + text-opts(none, t)))[#b]) }
     acc += w
   }
   line((acc, y), (acc, y + h), stroke: 0.6pt + t.line)

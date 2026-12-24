@@ -12,7 +12,7 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "prim.typ": tag, stage-arrow
+#import "prim.typ": tag, stage-arrow, text-opts
 
 // 面板编号字母表（a/b/c…）；超出后用数字
 #let panel-letters = ("a", "b", "c", "d", "e", "f", "g", "h", "i", "j",
@@ -158,13 +158,13 @@
       } else {
         let v = cap-fn(s, t)
         // cap-fn 返回 content 时包一层 text 统一字号；返回 none 时留空
-        if v == none { [] } else { text(size: cap-fs, v) }
+        if v == none { [] } else { text(..((size: cap-fs) + text-opts(none, t)))[#v] }
       })
       strip.subs.push(if sub-fn == none {
         []
       } else {
         let v = sub-fn(s, t)
-        if v == none { [] } else { text(size: cap-fs, v) }
+        if v == none { [] } else { text(..((size: cap-fs) + text-opts(none, t)))[#v] }
       })
     }
     // 补齐本行右侧空位

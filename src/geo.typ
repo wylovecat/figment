@@ -6,7 +6,7 @@
 #import "@preview/cetz:0.5.3": draw
 #import draw: *
 #import "theme.typ": theme
-#import "prim.typ": point, tag, poly, arrow
+#import "prim.typ": point, tag, poly, arrow, text-opts
 
 // ============================================================
 // 计算（纯函数，可返回值）
@@ -283,7 +283,7 @@
     if labels != none {
       let lab = if type(labels) == array { labels.at(i) } else { labels }
       content((p.at(0) + off.at(0), p.at(1) + off.at(1)), anchor: "west",
-        text(size: fsz, fill: t.text, weight: "bold")[#lab])
+        text(..((size: fsz, fill: t.text, weight: "bold") + text-opts(none, t)))[#lab])
     }
   }
 }
@@ -336,7 +336,7 @@
       // 编号沿法向偏出去，避免压线
       if label != none {
         draw.content((s2.at(0) - uy * 0.14, s2.at(1) + ux * 0.14),
-          text(size: fsz, label))
+          text(..((size: fsz) + text-opts(none, t)))[#label])
       }
     }
   }
